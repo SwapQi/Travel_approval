@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% load static %}
+
+{% block title %}{{ title }} · 差旅审批{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'travel/apply.css' %}?v=20261205-3">{% endblock %}
+
+{% block content %}
+<nav class="t-travel-breadcrumb" aria-label="面包屑"><a href="{% url 'travel:management' %}">单据管理</a><span>›</span><span>{{ req.request_no|default:"草稿" }}</span></nav>
+
+<div class="t-travel-page-head">
+  <div>
+    <div class="t-travel-title-line">
+      <h1>{% if req.request_no %}{{ req.request_no }}{% else %}草稿{% endif %}</h1>
+      <span class="t-badge">{{ req.get_status_display }}</span>
+    </div>
+    <p>{{ req.travel_type.name }} · {{ req.initiator_department.name|default:"—" }}</p>
+  </div>
+</div>
+
+<section class="t-card t-travel-card" aria-labelledby="management-request-heading">
+  <h2 id="management-request-heading"><span class="t-travel-section-number">01</span>申请信息</h2>
+  <div class="t-travel-detail-grid">
+    <div class="t-travel-detail-item"><span>牵头人</span><strong>{{ req.initiator.display_name|default:req.initiator.username }}</strong></div>
+    <div class="t-travel-detail-item"><span>联系人</span><strong>{{ req.contact_name }}{% if req.contact_phone %} · {{ req.contact_phone }}{% endif %}</strong></div>
+    <div class="t-travel-detail-item"><span>出差类型</span><strong>{{ req.travel_type.name }}</strong></div>
+    <div class="t-travel-detail-item"><span>费用承担部门</span><strong>{{ req.cost_department.name|default:"—" }}</strong></div>
+    <div class="t-travel-detail-item"><span>预计出发日期</span><strong>{{ req.starts_on|date:"Y/m/d" }}</strong></div>
+    <div class="t-travel-detail-item"><span>预计返回日期</span><strong>{{ req.ends_on|date:"Y/m/d" }}</strong></div>
+    <div class="t-travel-detail-item"><span>项目名称</span><strong>{{ req.project_name|default:"—" }}</strong></div>
+    <div class="t-travel-detail-item"><span>项目号</span><strong class="t-num">{{ req.project_no|default:"—" }}</strong></div>
+    {% if req.task_source %}<div class="t-travel-detail-item t-travel-full"><span>任务来源</span><strong>{{ req.task_source }}</strong></div>{% endif %}
+    {% if req.objectives %}<div class="t-travel-detail-item t-travel-full"><span>工作任务与目标</span><div class="t-travel-detail-text">{{ req.objectives|linebreaks }}</div></div>{% endif %}
+    {% if req.plan %}<div class="t-travel-detail-item t-travel-full"><span>主要行程与计划</span><div class="t-travel-detail-text">{{ req.plan|linebreaks }}</div></div>{% endif %}
+  </div>
+</section>
+
+<section class="t-card t-travel-card" aria-labelledby="management-route-heading">
+  <h2 id="management-route-heading"><span class="t-travel-section-number">02</span>出差行程与人员</h2>
+  <h3>出差行程</h3>
+  {% if req.itineraries.all %}
+  <div class="t-travel-itinerary-list">
+    {% for it in req.itineraries.all %}
+    <article class="t-travel-itinerary">
+      <time>{{ it.starts_on|date:"Y/m/d" }} — {{ it.ends_on|date:"Y/m/d" }}</time>
+      <strong>{{ it.city }}</strong>
+      <p>{{ it.task|default:"未填写单项行程任务"|linebreaksbr }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="t-travel-quiet">暂未填写出差行程。</p>{% endif %}
+
+  <h3 class="t-travel-people-heading">出差人员 <span>{{ req.travelers.all|length }} 人</span></h3>
+  {% if req.travelers.all %}
+  <div class="t-travel-traveler-list">
+    {% for t in req.travelers.all %}
+    <article class="t-travel-traveler">
+      <div><strong>{{ t.name }}</strong><small>{{ t.employee_code }}</small></div>
+      <p>{{ t.assignment|default:"未填写分工"|linebreaksbr }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="t-travel-quiet">暂未填写出差人员。</p>{% endif %}
+</section>
+
+<section class="t-card t-travel-card" aria-labelledby="management-flow-heading">
+  <h2 id="management-flow-heading"><span class="t-travel-section-number">03</span>流程审批信息</h2>
+
+  <h3>费用审核决定</h3>
+  {% if req.costapproval_set.all %}
+  <div class="t-travel-decision-list">
+    {% for decision in req.costapproval_set.all %}
+    <article class="t-travel-decision">
+      <div><strong>第 {{ decision.revision }} 次提交 · {{ decision.actor.display_name|default:decision.actor.username }}</strong>
+      {% if decision.approved %}<span class="t-badge t-badge-ok">同意</span>{% else %}<span class="t-badge t-badge-danger">驳回</span>{% endif %}</div>
+      {% if decision.comment %}<p>{{ decision.comment|linebreaksbr }}</p>{% endif %}
+      <time>{{ decision.created_at|date:"Y-m-d H:i" }}</time>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="t-travel-quiet">暂无费用审核记录。</p>{% endif %}
+
+  <h3>派差审批意见</h3>
+  {% if req.approval_logs.all %}
+  <div class="t-travel-decision-list">
+    {% for log in req.approval_logs.all %}
+    <article class="t-travel-decision">
+      <div><strong>{{ log.actor.display_name|default:log.actor.username }}</strong>
+      {% if log.approved %}<span class="t-badge t-badge-ok">通过</span>{% else %}<span class="t-badge t-badge-danger">驳回</span>{% endif %}</div>
+      {% if log.comment %}<p>{{ log.comment|linebreaksbr }}</p>{% endif %}
+      <time>{{ log.created_at|date:"Y-m-d H:i" }}</time>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="t-travel-quiet">暂无派差审批记录。</p>{% endif %}
+
+  <h3>费用查验</h3>
+  {% if req.check_tasks.all %}
+  <div class="t-travel-decision-list">
+    {% for task in req.check_tasks.all %}
+    <article class="t-travel-decision">
+      <div><strong>{{ task.checker.display_name|default:task.checker.username }}</strong><span class="t-badge">{{ task.get_status_display }}</span></div>
+      {% if task.note %}<p>{{ task.note|linebreaksbr }}</p>{% endif %}
+      <time>{{ task.created_at|date:"Y-m-d H:i" }}</time>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="t-travel-quiet">暂无需查验。</p>{% endif %}
+
+  <h3>流程记录</h3>
+  {% if req.logs.all %}
+  <ol class="t-travel-timeline">
+    {% for log in req.logs.all %}
+    <li>
+      <time>{{ log.created_at|date:"Y-m-d H:i" }}</time>
+      <div><strong>{% if log.to_status %}{{ log.get_to_status_display }}{% else %}费用审核评论{% endif %}</strong>
+      {% if log.reason %}<p>{{ log.reason|linebreaksbr }}</p>{% endif %}
+      {% if log.actor %}<small>{{ log.actor.display_name|default:log.actor.username }}</small>{% endif %}</div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}<p class="t-travel-quiet">尚无流程记录。</p>{% endif %}
+</section>
+
+<section class="t-card t-travel-card" aria-labelledby="management-report-heading">
+  <h2 id="management-report-heading"><span class="t-travel-section-number">04</span>出差报告</h2>
+  {% if reports %}
+  <div class="t-travel-report-list">
+    {% for report in reports %}
+    <article class="t-travel-report-card">
+      <div class="t-travel-report-head">
+        <div><strong>{{ report.name }}</strong><small>{{ report.employee_code }} · {{ report.department|default:"—" }}</small></div>
+        <span class="t-badge">{{ report.status_label }}</span>
+      </div>
+      <div class="t-travel-detail-grid">
+        <div class="t-travel-detail-item"><span>提交时间</span><strong>{{ report.submitted_at|date:"Y-m-d H:i"|default:"—" }}</strong></div>
+        <div class="t-travel-detail-item"><span>签署人 / 签署时间</span><strong>{{ report.signed_by|default:"—" }}{% if report.signed_at %} · {{ report.signed_at|date:"Y-m-d H:i" }}{% endif %}</strong></div>
+        <div class="t-travel-detail-item"><span>地点</span><strong>{{ report.content.location|default:"—" }}</strong></div>
+        <div class="t-travel-detail-item"><span>任务来源单位</span><strong>{{ report.content.source_unit|default:"—" }}</strong></div>
+        <div class="t-travel-detail-item"><span>EAS 报销单号</span><strong>{{ report.content.eas_reimbursement_no|default:"—" }}</strong></div>
+        <div class="t-travel-detail-item"><span>EAS 差旅金额</span><strong class="t-num">{{ report.eas_amount|default_if_none:"—" }}</strong></div>
+        <div class="t-travel-detail-item t-travel-full"><span>报告事项</span><div class="t-travel-detail-text">{{ report.content.matters|default:"—"|linebreaks }}</div></div>
+        <div class="t-travel-detail-item t-travel-full"><span>出差效果评估</span><div class="t-travel-detail-text">{{ report.content.effect_assessment|default:"—"|linebreaks }}</div></div>
+      </div>
+      {% if report.decisions %}
+      <h3>签署意见</h3>
+      <div class="t-travel-decision-list">
+        {% for decision in report.decisions %}
+        <article class="t-travel-decision">
+          <div><strong>{{ decision.leader }}</strong>
+          {% if decision.approved %}<span class="t-badge t-badge-ok">通过</span>{% else %}<span class="t-badge t-badge-danger">驳回</span>{% endif %}</div>
+          {% if decision.comment %}<p>{{ decision.comment|linebreaksbr }}</p>{% endif %}
+          <time>{{ decision.created_at|date:"Y-m-d H:i" }}</time>
+        </article>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="t-travel-quiet">本单暂无出差报告。</p>{% endif %}
+</section>
+{% endblock %}

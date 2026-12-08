@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="t-page-fill">
+{% include "components/page-header.html" with title="站内通知" subtitle="仅展示发送给本人的通知" %}
+<div class="t-list-fill">
+{% for notice in page %}
+<article class="t-card mb-3"><p>{{ notice.message }}</p><time>{{ notice.created_at }}</time>
+{% if not notice.read_at %}<form method="post" action="{% url 'core:notification-read' notice.id %}">{% csrf_token %}<button class="btn btn-outline-primary" type="submit">标为已读</button></form>{% endif %}</article>
+{% empty %}{% include "components/empty-state.html" with message="暂无通知。" %}{% endfor %}
+</div>
+{% include "components/pagination.html" %}
+</div>
+{% endblock %}

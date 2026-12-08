@@ -1,0 +1,385 @@
+/* 登录页：虚化季节背景 + 居中浮起的前景框（左图右表单）。
+   颜色、圆角、间距全部引用 tokens.css；季节只影响插画与徽标圆点，不改变主操作色。 */
+.t-login {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: clamp(14px, 2.6vw, 36px);
+  overflow-x: hidden;
+  background: var(--t-brand-dark);
+  color: var(--t-text-1);
+  font-family: var(--t-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 背景：同一张季节图模糊放大，给前景框制造景深。 */
+.t-login-backdrop {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  background: var(--t-brand-dark);
+}
+
+.t-login-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: blur(30px) brightness(0.66) saturate(1.06);
+  transform: scale(1.16);
+}
+
+.t-login-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.28);
+}
+
+/* 季节图是 5:4 横版海报，带米白纸纹外框与底部标识；左侧竖栏用 cover 保证上下完整，
+   只允许左右轻微裁切，不裁切画面上下内容。 */
+
+/* 前景框 */
+.t-login-frame {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(400px, 0.98fr);
+  width: min(1120px, 94vw);
+  max-height: min(760px, 92dvh);
+  overflow: hidden;
+  border-radius: 30px;
+  background: var(--t-surface);
+  box-shadow:
+    0 42px 90px -34px rgba(8, 15, 30, 0.62),
+    0 2px 0 rgba(255, 255, 255, 0.35) inset;
+  animation: t-login-rise 520ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* 右上角关闭按钮 */
+.t-login-close {
+  position: absolute;
+  z-index: 6;
+  top: clamp(14px, 1.6vw, 22px);
+  right: clamp(14px, 1.6vw, 22px);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--t-border);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  background: color-mix(in srgb, var(--t-surface) 92%, transparent);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
+  color: var(--t-text-2);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.t-login-close svg { width: 17px; height: 17px; }
+
+.t-login-close:hover {
+  background: var(--t-surface);
+  color: var(--t-text-1);
+  transform: rotate(90deg);
+}
+
+/* 左侧插画：上下完整展示，仅左右裁切。 */
+.t-login-visual {
+  position: relative;
+  min-height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #f4f1e9;
+}
+
+.t-login-visual img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  animation: t-login-visual-in 900ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* 右侧表单 */
+.t-login-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(20px, 3vw, 40px);
+  overflow-y: auto;
+  background: var(--t-surface);
+}
+
+.t-login-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(28px, 5.4vh, 52px) 0 22px;
+}
+
+.t-login-form-wrap {
+  width: min(100%, 384px);
+  margin: 0 auto;
+  animation: t-login-rise 480ms ease-out 120ms both;
+}
+
+.t-login-eyebrow {
+  margin: 0 0 12px;
+  color: var(--t-brand-hover);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
+.t-login-form-wrap h1 {
+  margin: 0;
+  font-size: clamp(24px, 2.2vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.t-login-subtitle {
+  margin: 9px 0 0;
+  color: var(--t-text-2);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.t-login-form { margin-top: 26px; }
+
+.t-login-field { margin-bottom: 16px; }
+
+.t-login-field > label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--t-text-1);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.t-login-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.t-login-input > svg {
+  position: absolute;
+  left: 14px;
+  width: 17px;
+  height: 17px;
+  color: var(--t-text-3);
+  pointer-events: none;
+}
+
+.t-login-input input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px 0 42px;
+  border: 1px solid var(--t-border);
+  border-radius: var(--t-radius-sm);
+  background: var(--t-surface);
+  color: var(--t-text-1);
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.t-login-input input::placeholder { color: var(--t-text-2); }
+
+.t-login-input input:focus {
+  border-color: var(--t-brand);
+  outline: none;
+  box-shadow: 0 0 0 4px var(--t-brand-soft);
+}
+
+.t-login-field-password input { padding-right: 70px; }
+
+.t-login-reveal {
+  position: absolute;
+  right: 2px;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--t-radius-sm);
+  background: transparent;
+  color: var(--t-text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.t-login-reveal:hover {
+  background: var(--t-canvas);
+  color: var(--t-text-1);
+}
+
+.t-login-field-error {
+  margin: 8px 0 0;
+  color: var(--t-danger);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.t-login-alert {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--t-danger) 24%, transparent);
+  border-radius: var(--t-radius-sm);
+  background: var(--t-danger-bg);
+  color: var(--t-danger);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.t-login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 50px;
+  margin-top: 22px;
+  border: 0;
+  border-radius: var(--t-radius-sm);
+  background: var(--t-brand);
+  color: var(--t-surface);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.t-login-submit svg { width: 16px; height: 16px; }
+
+.t-login-submit:hover {
+  background: var(--t-brand-hover);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--t-brand) 30%, transparent);
+  transform: translateY(-1px);
+}
+
+.t-login-submit:active { transform: none; }
+
+.t-login-hint {
+  margin: 20px 0 0;
+  color: var(--t-text-2);
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* 底部：日期胶囊 + 版权，静态排布在表单下方。 */
+.t-login-panel-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--t-border-weak);
+  color: var(--t-text-3);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.t-login-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--t-border);
+  border-radius: 999px;
+  background: var(--t-canvas);
+  color: var(--t-text-2);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.t-login-date svg {
+  width: 13px;
+  height: 13px;
+  color: var(--t-text-3);
+}
+
+.t-login-date time {
+  color: var(--t-text-1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.t-login-date em {
+  color: var(--t-text-3);
+  font-style: normal;
+}
+
+@keyframes t-login-visual-in {
+  from { opacity: 0; transform: scale(1.035); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes t-login-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 平板与手机：前景框收成单列，插画变成顶部横幅。 */
+@media (max-width: 1023.98px) {
+  .t-login { padding: 18px; }
+
+  .t-login-frame {
+    grid-template-columns: 1fr;
+    width: min(560px, 94vw);
+    max-height: none;
+    border-radius: 26px;
+  }
+
+  .t-login-visual { min-height: 0; height: auto; aspect-ratio: 1 / 1; }
+
+  .t-login-panel { padding: 0 22px 22px; overflow: visible; }
+  .t-login-body { justify-content: flex-start; padding: 30px 0 18px; }
+  .t-login-form-wrap { width: min(100%, 420px); }
+  .t-login-panel-footer { margin-top: 22px; }
+}
+
+@media (max-width: 480px) {
+  .t-login { padding: 10px; }
+
+  .t-login-frame { border-radius: 22px; }
+
+  .t-login-visual { aspect-ratio: 1 / 1; }
+  .t-login-date em { display: none; }
+
+  .t-login-close { top: 12px; right: 12px; width: 32px; height: 32px; }
+
+  .t-login-panel { padding: 0 18px 18px; }
+  .t-login-body { padding-top: 24px; }
+  .t-login-input input { font-size: 16px; }
+  .t-login-panel-footer { justify-content: center; }
+}
+
+@media (max-height: 720px) and (min-width: 1024px) {
+  .t-login-body { padding-top: 24px; padding-bottom: 14px; }
+  .t-login-form { margin-top: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-login-frame,
+  .t-login-visual img,
+  .t-login-form-wrap { animation: none; }
+}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}事业部总览 · 维保差旅{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/dashboard.css' %}?v=20261201-4">{% endblock %}
+{% block content %}
+<div class="t-page-fill">
+<nav class="t-dashboard-breadcrumb" aria-label="面包屑"><a href="{% url 'core:home' %}">工作空间</a><span>›</span><span>事业部总览</span></nav>
+<div class="t-dashboard-head">
+  <div><h1>事业部总览</h1><p>本月差旅支出、出差人次与费用池运行状态，一览事业部整体情况。</p></div>
+  <form class="t-dashboard-head-actions" method="get" action="{% url 'core:overview' %}">
+    <label class="visually-hidden" for="overview-month">统计月份</label>
+    <select class="form-select t-dashboard-date" id="overview-month" name="month">
+      {% for item in finance.months %}
+      <option value="{{ item|date:'Y-m' }}"{% if item == finance.month %} selected{% endif %}>{{ item|date:"Y年n月" }}</option>
+      {% endfor %}
+      {% if finance.month not in finance.months %}
+      <option value="{{ finance.month|date:'Y-m' }}" selected>{{ finance.month|date:"Y年n月" }}</option>
+      {% endif %}
+    </select>
+    <button class="btn btn-primary" type="submit">查询</button>
+  </form>
+</div>
+<p class="t-dashboard-scope">统计月份按单据申请提交月份筛选，范围为全部已提交且未取消的单据（不含草稿与已取消）。</p>
+
+<div class="t-dashboard-metrics t-dashboard-metrics-overview" aria-label="事业部总览指标">
+  <div class="t-dashboard-metric"><span>本月差旅支出</span><strong>¥{{ finance.kpis.estimate_label }}</strong><small>{{ finance.month_label }} · 预估，不含 EAS 实际报销</small></div>
+  <div class="t-dashboard-metric"><span>本月出差人次</span><strong>{{ finance.kpis.travelers }}</strong><small>人次 · 按人员清单累计</small></div>
+  <div class="t-dashboard-metric"><span>本月已填申请单</span><strong>{{ month_requests }}</strong><small>单 · {{ finance.month_label }}提交</small></div>
+  <div class="t-dashboard-metric"><span>本月已填报告</span><strong>{{ month_reports }}</strong><small>份 · {{ finance.month_label }}完成填报</small></div>
+</div>
+
+<section class="t-card t-dashboard-card t-switch-card" aria-labelledby="overview-switch-heading">
+  <div class="t-switch-head">
+    <div>
+      <h2 id="overview-switch-heading">费用与预算运行</h2>
+      <p>切换查看近 6 个月差旅费用趋势与各部门费用池运行状态。</p>
+    </div>
+    <div class="t-segmented" role="tablist" aria-label="费用与预算运行内容切换">
+      <button type="button" class="is-active" id="overview-tab-trend" role="tab" aria-selected="true" aria-controls="overview-panel-trend" data-switch-tab="trend">差旅费用趋势</button>
+      <button type="button" id="overview-tab-pool" role="tab" aria-selected="false" aria-controls="overview-panel-pool" data-switch-tab="pool">费用池运行状态</button>
+    </div>
+  </div>
+  <div class="t-switch-body">
+    <div class="t-switch-panel is-active" id="overview-panel-trend" role="tabpanel" aria-labelledby="overview-tab-trend" data-switch-panel="trend">
+      <div class="t-dashboard-trend" id="overview-trend" data-trend-chart="overview-trend-data" role="img" aria-label="近 6 个月预估差旅费用趋势图"></div>
+      <div class="t-dashboard-card-foot">按单据申请提交月份汇总预估费用（万元），合计 ¥{{ trend.total_label }}，不含 EAS 实际报销。</div>
+    </div>
+    <div class="t-switch-panel" id="overview-panel-pool" role="tabpanel" aria-labelledby="overview-tab-pool" data-switch-panel="pool" hidden>
+      {% if pool_series %}
+      <div class="t-pool-tabs" role="tablist" aria-label="按部门切换费用池">
+        {% for item in pool_series %}
+        <button type="button" class="t-pool-tab{% if forloop.first %} is-active{% endif %}" role="tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" data-pool-tab="{{ forloop.counter0 }}">{{ item.name }}</button>
+        {% endfor %}
+      </div>
+      <div class="t-pool-layout">
+        <div class="t-pool-tank{% if pool_total.alert == 'negative' %} is-negative{% elif pool_total.alert == 'threshold' %} is-warning{% endif %}" id="overview-pool-tank" role="img" aria-label="事业部汇总 当前可用水位 {{ pool_percent }}%">
+          <div class="t-pool-rule" aria-hidden="true"></div>
+          <div class="t-pool-fill" id="overview-pool-fill" style="height: {{ pool_total.level }}%">
+            <svg viewBox="0 0 600 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 10Q75-8 150 10T300 10T450 10T600 10V20H0Z"></path></svg>
+          </div>
+          <div class="t-pool-scale" aria-hidden="true"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+          <div class="t-pool-caption"><b class="t-num" id="overview-pool-percent">{{ pool_percent }}<span>%</span></b><span>当前可用水位</span></div>
+        </div>
+        <div class="t-pool-stats">
+          <div class="t-pool-eyebrow"><span id="overview-pool-eyebrow">事业部可用额度</span>
+            <span class="t-badge {% if pool_total.alert == 'negative' %}t-badge-danger{% elif pool_total.alert == 'threshold' %}t-badge-warn{% else %}t-badge-ok{% endif %}" id="overview-pool-status">{% if pool_total.alert == 'negative' %}负余额预警{% elif pool_total.alert == 'threshold' %}水位预警{% else %}运行平稳{% endif %}</span>
+          </div>
+          <div class="t-pool-big"><strong class="t-num{% if pool_total.alert == 'negative' %} t-pool-negative{% endif %}" id="overview-pool-available">¥{{ pool_total.available }}</strong></div>
+          <div class="t-pool-breakdown">
+            <div><span class="t-pool-legend"><i style="background:#9db9e4"></i>已报销（EAS）</span><span class="t-num" id="overview-pool-spent">¥{{ pool_total.spent }}</span></div>
+            <div><span class="t-pool-legend"><i style="background:#f3bd55"></i>在途预占（审批表）</span><span class="t-num" id="overview-pool-reserved">¥{{ pool_total.reserved }}</span></div>
+            <div><span class="t-pool-legend"><i style="background:#3b82f6"></i>可用</span><span class="t-num" id="overview-pool-available-2">¥{{ pool_total.available }}</span></div>
+          </div>
+          <div class="t-pool-bar" aria-hidden="true">
+            <span class="t-pool-bar-spent" id="overview-pool-bar-spent" style="width: {% widthratio pool_total.spent pool_total.total 100 %}%"></span>
+            <span class="t-pool-bar-reserved" id="overview-pool-bar-reserved" style="width: {% widthratio pool_total.reserved pool_total.total 100 %}%"></span>
+          </div>
+          <p class="t-pool-note" id="overview-pool-note">总预算 ¥{{ pool_total.total }}</p>
+        </div>
+      </div>
+      {% else %}
+      <p class="t-dashboard-empty">尚未配置部门费用池。</p>
+      {% endif %}
+      <div class="t-dashboard-card-foot">可用额度 = 总预算 − 已报销 − 在途预占。在途预占为审批表预算（交通费 + 出差标准 + 餐补），报告全部签署闭环后按 EAS 差旅金额转为已报销。</div>
+    </div>
+  </div>
+</section>
+</div>
+{{ pool_series|json_script:"overview-pool-data" }}
+{{ trend|json_script:"overview-trend-data" }}
+{% endblock %}
+{% block rail %}
+<section class="t-dashboard-rail-panel">
+  <div class="t-dashboard-rail-head"><h2>我的待办</h2><span>{{ task_count }} 项</span></div>
+  {% for task in tasks %}
+  <a class="t-dashboard-todo" href="{{ task.url }}">
+    <span class="t-dashboard-todo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></span>
+    <span class="t-dashboard-todo-main"><strong>{{ task.label }}</strong><small>{% if task.date %}{{ task.date|date:"n月j日" }} · {% endif %}{{ task.title }}</small></span>
+  </a>
+  {% empty %}<p class="t-dashboard-empty">当前没有需要处理的待办。</p>{% endfor %}
+</section>
+<section class="t-dashboard-rail-panel"><h2>费用预警</h2>
+  {% for pool in pool_alerts %}
+  <div class="t-dashboard-alert" data-alert="{{ pool.alert }}"><strong>{{ pool.name }}</strong><small>可用 ¥{{ pool.available }}{% if pool.alert == 'negative' %}，余额为负{% else %}，低于预警线{% endif %}。已提醒牵头人及成本人员，流程继续。</small></div>
+  {% empty %}<p class="t-dashboard-rail-note">全部部门费用池正常，暂无预警。</p>{% endfor %}
+</section>
+<section class="t-dashboard-rail-panel"><h2>出差报告填报进度</h2>
+  {% if month_progress.total %}
+  <div class="t-dashboard-progress">
+    <div class="t-dashboard-ring" style="--progress: {{ month_progress.rate }}%" role="img" aria-label="出差报告填报进度 {{ month_progress.rate }}%"><span>{{ month_progress.rate }}%<small>已完成</small></span></div>
+    <div><strong>{{ month_progress.signed }} / {{ month_progress.total }} 份</strong><p>截止今日 · 待签署 {{ month_progress.submitted }} 份，未完成 {{ month_progress.pending }} 份。</p></div>
+  </div>
+  {% else %}<p class="t-dashboard-rail-note">截止今日暂无应完成报告。</p>{% endif %}
+</section>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendor/echarts-5.5.1.min.js' %}" defer></script>
+<script src="{% static 'core/switch-panels.js' %}?v=20261201-4" defer></script>
+<script src="{% static 'core/dashboard.js' %}?v=20261202-1" defer></script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="t-page-fill">
+{% include "components/page-header.html" with title=title subtitle="每位出差人员独立填写，领导逐份签署" %}
+<div class="t-list-fill">
+{% for report in reports %}
+<article class="t-card mb-3">
+  <h2><a href="{% url 'reports:detail' report.id %}">{{ report.request_no }}</a></h2>
+  <p>{{ report.name }} · {{ report.travel_type }}</p>
+  <p>{{ report.starts_on }} 至 {{ report.ends_on }}</p>
+  {% include "components/status-badge.html" with label=report.status_label badge_class=report.badge_class %}
+</article>
+{% empty %}{% include "components/empty-state.html" with message="暂无出差报告。" %}{% endfor %}
+</div>
+{% include "components/pagination.html" %}
+</div>
+{% endblock %}

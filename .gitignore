@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+staticfiles/
+media/
+*.sqlite3
+backups/
+*.dump
+.idea/
+.vscode/
+docs/*.xlsx
+docs/*.xls

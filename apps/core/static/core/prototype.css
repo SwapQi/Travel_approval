@@ -1,0 +1,159 @@
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--t-canvas);
+  color: var(--t-text-1);
+}
+.t-core-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 max(24px, calc((100vw - 1392px) / 2));
+}
+.t-core-brand, .t-core-topbar .t-core-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--t-text-1);
+  font-size: 16px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.t-core-brand-mark, .t-core-workspace-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--t-radius-sm);
+  background: var(--t-brand);
+  color: var(--t-surface);
+}
+.t-core-brand-divider { width: 1px; height: 20px; background: var(--t-border); }
+.t-core-tagline { margin-right: auto; color: var(--t-text-2); font-size: 12px; white-space: nowrap; }
+.t-core-topbar .t-core-new { border-radius: var(--t-radius-sm); font-size: 12px; }
+.t-core-topbar .t-core-notify, .t-core-topbar .t-core-logout {
+  color: var(--t-text-2);
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.t-core-logout { border: 0; background: transparent; }
+.t-core-avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--t-brand-soft);
+  color: var(--t-brand-hover);
+  font-size: 12px;
+  font-weight: 600;
+}
+.t-core-user-name { font-size: 12px; white-space: nowrap; }
+.t-core-count { color: var(--t-brand-hover); font-weight: 700; }
+.t-core-menu-button, .t-core-topbar .t-core-menu-button {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--t-text-1);
+  font-size: 20px;
+}
+.t-core-shell {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 24px 48px;
+  align-items: stretch;
+}
+.t-core-shell:has(.t-core-rail:not(:empty)) { grid-template-columns: 240px minmax(0, 1fr) 280px; }
+.t-core-shell-guest { display: block; }
+.t-core-shell-guest .t-core-main { max-width: 470px; margin: 0 auto; }
+.t-core-main { min-width: 0; max-width: none; margin: 0; padding: 0; }
+.t-core-rail:empty { display: none; }
+.t-core-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 160px);
+  padding: 18px 12px;
+  border: 1px solid var(--t-border-weak);
+  border-radius: var(--t-radius-md);
+  background: var(--t-surface);
+}
+.t-core-workspace { display: flex; gap: 10px; align-items: center; padding: 0 12px 20px; border-bottom: 1px solid var(--t-border); }
+.t-core-workspace-mark { width: 36px; height: 36px; background: var(--t-surface); border: 1px solid var(--t-border); color: var(--t-text-2); }
+.t-core-workspace strong, .t-core-workspace small { display: block; }
+.t-core-workspace strong { font-size: 13px; }
+.t-core-workspace small { color: var(--t-text-2); font-size: 11px; }
+.t-core-nav-group { margin: 18px 12px 8px; color: var(--t-text-3); font-size: 11px; letter-spacing: .05em; }
+.t-core-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--t-radius-sm);
+  color: var(--t-text-2);
+  font-size: 13px;
+  text-decoration: none;
+}
+.t-core-nav-link:hover { background: var(--t-canvas); color: var(--t-text-1); }
+.t-core-nav-link.active { background: var(--t-brand-soft); color: var(--t-brand-hover); font-weight: 600; }
+.t-core-sidebar-note { margin: auto 12px 0; padding-top: 16px; border-top: 1px solid var(--t-border); color: var(--t-text-3); font-size: 11px; line-height: 1.8; }
+.t-core-sidebar-note strong { color: var(--t-text-2); font-weight: 500; }
+.t-core-rail { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.t-core-footer { display: flex; justify-content: space-between; gap: 16px; padding: 14px max(24px, calc((100vw - 1392px) / 2)); background: var(--t-surface); border-top: 1px solid var(--t-border); color: var(--t-text-3); font-size: 11px; }
+.t-core-page-header { margin-bottom: var(--t-page-pad); }
+.t-core-icon { width: 18px; height: 18px; vertical-align: middle; fill: none; stroke: currentColor; }
+.t-core-login { margin: 48px auto; }
+.t-core-message { border-left: 3px solid var(--t-brand); }
+.t-core-main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.t-core-main select, .t-core-main textarea {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--t-border);
+  border-radius: var(--t-radius-sm);
+  background: var(--t-surface);
+  color: var(--t-text-1);
+  font: inherit;
+}
+.t-core-main input[type="checkbox"], .t-core-main input[type="radio"] { display: inline-block; width: auto; min-height: 0; padding: 0; }
+.t-core-main input[readonly] { background: var(--t-canvas) !important; color: var(--t-text-2); }
+.t-core-main label { margin-bottom: 6px; font-size: 12px; font-weight: 500; }
+.t-core-main button { min-height: 40px; }
+.errorlist { color: var(--t-danger); font-size: 12px; list-style: none; padding: 5px 0; margin: 0; }
+@media (max-width: 1200px) {
+  .t-core-shell { grid-template-columns: 200px minmax(0, 1fr); gap: 16px; padding: 20px 16px 40px; }
+  .t-core-shell:has(.t-core-rail:not(:empty)) { grid-template-columns: 200px minmax(0, 1fr) 240px; }
+  .t-core-topbar { padding: 0 16px; }
+}
+@media (max-width: 1023px) {
+  .t-core-shell:has(.t-core-rail:not(:empty)) { grid-template-columns: 200px minmax(0, 1fr); }
+  .t-core-rail:not(:empty) { grid-column: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .t-core-tagline { display: none; }
+  .t-core-brand-divider { margin-right: auto; }
+}
+@media (max-width: 767px) {
+  .t-core-topbar .t-core-menu-button { display: block; }
+  .t-core-sidebar, .t-core-brand-divider, .t-core-user-name, .t-core-topbar .t-core-new, .t-core-logout { display: none; }
+  .t-core-topbar { gap: 8px; padding: 0 14px; }
+  .t-core-brand { margin-right: auto; font-size: 14px; }
+  .t-core-shell, .t-core-shell:has(.t-core-rail:not(:empty)) { display: block; padding: 20px 14px 40px; }
+  .t-core-rail:not(:empty) { display: grid; grid-template-columns: 1fr; margin-top: 20px; }
+  .t-core-footer { padding: 14px; }
+  .t-core-footer span:last-child { display: none; }
+  .t-core-main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .t-core-main select, .t-core-main textarea { font-size: 16px; min-height: 44px; }
+}

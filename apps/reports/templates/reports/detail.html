@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}出差工作汇报 · 维保差旅{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'reports/reports.css' %}">{% endblock %}
+
+{% block content %}
+<nav class="t-reports-breadcrumb" aria-label="面包屑"><a href="{% url 'core:home' %}">工作空间</a><span>›</span><span>出差报告</span></nav>
+<div class="t-reports-page-head">
+  {% include "components/page-header.html" with title="出差工作汇报" subtitle="一人一份报告，记录任务的实际成果。" %}
+  {% include "components/status-badge.html" with label=report.status_label badge_class=report.badge_class %}
+</div>
+
+{% if report.status == 'VOID' %}
+<section class="t-card t-reports-card"><h2>报告已作废</h2><p>关联单据已取消出差，本报告及签署记录仅保留用于审计，不再参与签署与闭环。</p></section>
+{% endif %}
+
+{% if can_edit %}<form method="post" id="report-form" novalidate>{% csrf_token %}{{ report_form.non_field_errors }}{% endif %}
+<section class="t-card t-reports-card" aria-labelledby="report-basic-heading">
+  <h2 id="report-basic-heading"><span class="t-reports-section-number">01</span>关联任务与基本信息</h2>
+  <div class="t-reports-task">
+    <div><strong>关联出差任务 · {{ report.request_no }}</strong><small>每位出差人员独立提交本人报告，全部报告签署完成后任务闭环。</small></div>
+    <a href="{% url 'travel:detail' report.request_id %}">查看关联任务</a>
+  </div>
+  <div class="t-reports-grid">
+    <div class="t-reports-field"><label for="report-name">汇报人</label><input id="report-name" value="{{ report.name }}（{{ report.employee_code }}）" readonly></div>
+    <div class="t-reports-field"><label for="report-department">部门</label><input id="report-department" value="{{ report.department|default:'未维护' }}" readonly></div>
+    <div class="t-reports-field"><label for="report-number">出差任务审批单号</label><input id="report-number" value="{{ report.request_no }}" readonly></div>
+    <div class="t-reports-field"><label for="report-type">出差类型</label><input id="report-type" value="{{ report.travel_type }}" readonly></div>
+    <div class="t-reports-field"><label for="report-start">申请出发日期</label><input id="report-start" value="{{ report.starts_on|date:'Y/m/d' }}" readonly></div>
+    <div class="t-reports-field"><label for="report-end">申请返回日期</label><input id="report-end" value="{{ report.ends_on|date:'Y/m/d' }}" readonly></div>
+    <div class="t-reports-field">
+      <label for="{% if can_edit %}{{ report_form.location.id_for_label }}{% else %}report-location{% endif %}">地点 <span>*</span></label>
+      {% if can_edit %}{{ report_form.location }}{{ report_form.location.errors }}{% else %}<input id="report-location" value="{{ report.content.location }}" readonly>{% endif %}
+    </div>
+    <div class="t-reports-field">
+      <label for="{% if can_edit %}{{ report_form.source_unit.id_for_label }}{% else %}report-source-unit{% endif %}">任务来源单位</label>
+      {% if can_edit %}{{ report_form.source_unit }}{{ report_form.source_unit.errors }}{% else %}<input id="report-source-unit" value="{{ report.content.source_unit|default:'未填写' }}" readonly>{% endif %}
+    </div>
+    <div class="t-reports-field">
+      <label for="{% if can_edit %}{{ report_form.eas_reimbursement_no.id_for_label }}{% else %}report-eas-reimbursement{% endif %}">EAS 费用报销单据编号</label>
+      {% if can_edit %}{{ report_form.eas_reimbursement_no }}{{ report_form.eas_reimbursement_no.errors }}{% else %}<input id="report-eas-reimbursement" value="{{ report.content.eas_reimbursement_no|default:'未填写' }}" readonly>{% endif %}
+    </div>
+    <div class="t-reports-field t-reports-amount">
+      <label for="{% if can_edit %}{{ report_form.eas_amount.id_for_label }}{% else %}report-eas-amount{% endif %}">EAS 差旅金额（元） <span>*</span></label>
+      {% if can_edit %}{{ report_form.eas_amount }}{{ report_form.eas_amount.errors }}{% else %}<input id="report-eas-amount" value="{{ report.eas_amount|default_if_none:'未填写' }}" readonly>{% endif %}
+      <small>填写本人在 EAS 中实际发生的差旅金额。</small>
+    </div>
+  </div>
+</section>
+
+<section class="t-card t-reports-card" aria-labelledby="report-content-heading">
+  <h2 id="report-content-heading"><span class="t-reports-section-number">02</span>出差工作汇报</h2>
+  <div class="t-reports-field">
+    <label for="{% if can_edit %}{{ report_form.matters.id_for_label }}{% else %}report-matters{% endif %}">报告事项 <span>*</span></label>
+    {% if can_edit %}{{ report_form.matters }}{{ report_form.matters.errors }}<small>说明已完成工作、处理结果与后续事项。</small>{% else %}<textarea id="report-matters" readonly>{{ report.content.matters }}</textarea>{% endif %}
+  </div>
+  {% if not can_edit %}
+  <div class="t-reports-field t-reports-assessment"><label for="report-assessment">出差效果评估</label><textarea id="report-assessment" readonly>{{ report.content.effect_assessment|default:'待领导评价' }}</textarea></div>
+  {% endif %}
+</section>
+
+{% if can_edit %}
+<div class="t-reports-actions">
+  <small>保存草稿不会进入签署；草稿与正式提交均需完整填写地点、报告事项和 EAS 差旅金额。</small>
+  <div><button class="btn btn-outline-secondary" type="submit" name="action" value="save">保存草稿</button><button class="btn btn-primary" type="submit" name="action" value="submit">提交报告 →</button></div>
+</div>
+</form>
+{% endif %}
+
+{% if can_withdraw %}
+<section class="t-card t-reports-card t-reports-withdraw">
+  <div><h2>撤回本人报告</h2><p>领导签署或驳回前可撤回修改，已填写内容和 EAS 差旅金额会保留。</p></div>
+  <form method="post" action="{% url 'reports:withdraw' report.id %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit" onclick="return confirm('撤回报告并返回修改？')">撤回报告</button></form>
+</section>
+{% endif %}
+
+{% if can_sign %}
+<section class="t-card t-reports-card" aria-labelledby="decision-heading">
+  <h2 id="decision-heading">评价并签署</h2>
+  <form method="post" novalidate>{% csrf_token %}{{ decision_form.non_field_errors }}
+    <div class="t-reports-field"><label for="{{ decision_form.effect_assessment.id_for_label }}">出差效果评估</label>{{ decision_form.effect_assessment }}{{ decision_form.effect_assessment.errors }}</div>
+    <div class="t-reports-field"><label for="{{ decision_form.comment.id_for_label }}">评价及签署意见 / 驳回原因 <span>*</span></label>{{ decision_form.comment }}{{ decision_form.comment.errors }}</div>
+    <div class="t-reports-field"><label for="{{ decision_form.action.id_for_label }}">处理动作</label>{{ decision_form.action }}{{ decision_form.action.errors }}</div>
+    <div class="t-reports-decision-action"><button class="btn btn-primary" type="submit">确认处理</button></div>
+  </form>
+</section>
+{% endif %}
+
+{% if report.decisions %}
+<section class="t-card t-reports-card" aria-labelledby="decision-history-heading"><h2 id="decision-history-heading">签署与驳回记录</h2>
+  <div class="t-reports-decisions">{% for decision in report.decisions %}<article><strong>{% if decision.approved %}签署意见{% else %}驳回原因{% endif %}</strong><p>{{ decision.comment|linebreaksbr }}</p><time>{{ decision.created_at }}</time></article>{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if report.events %}
+<section class="t-card t-reports-card" aria-labelledby="report-events-heading">
+  <h2 id="report-events-heading">流程节点</h2>
+  <ol class="t-reports-timeline">
+    {% for event in report.events %}
+    <li>
+      <div class="t-reports-event-head"><strong>{{ event.kind_label }}</strong><time>{{ event.created_at }}</time></div>
+      <small>操作人：{{ event.actor }}</small>
+      {% if event.remark %}<p>{{ event.remark|linebreaksbr }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block rail %}
+<section class="t-reports-rail-panel"><h2>任务闭环进度</h2>
+  <div class="t-reports-rail-number">{{ report.request_no }}</div>
+  <div class="t-reports-person"><div><strong>{{ report.name }}</strong><small>{{ report.employee_code }} · {{ report.department|default:'未维护部门' }}</small></div>{% include "components/status-badge.html" with label=report.status_label badge_class=report.badge_class %}</div>
+  <p>每名出差人员独立提交本人报告，全部报告签署完成后，关联任务才会闭环。</p>
+</section>
+<section class="t-reports-rail-panel"><h2>报告审批路径</h2>
+  <ol class="t-reports-flow"><li><strong>填写本人报告</strong><small>按实际任务成果填写</small></li><li><strong>提交报告</strong><small>提交后、领导处理前可撤回</small></li><li><strong>费用承担部门领导签署</strong><small>逐份评价，签署或驳回</small></li><li><strong>关联任务闭环</strong><small>全部人员报告签署后完成</small></li></ol>
+</section>
+<section class="t-reports-rail-panel"><h2>EAS 关联说明</h2><p>EAS 报销审批与本应用报告签署分别进行。请按本人实际已有单据填写编号和差旅金额，本应用不代替 EAS 审批。</p></section>
+{% endblock %}

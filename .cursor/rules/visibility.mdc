@@ -1,0 +1,13 @@
+---
+description: 角色可见性：按 section 在服务端裁剪数据，改页面或接口前必读
+globs: apps/**/views.py,apps/**/selectors.py,apps/**/api.py,apps/**/templates/**
+alwaysApply: false
+---
+
+- 先读 `docs/角色与可见性.md`。视图里第一步：`sections = core.api.sections_for(request.user, req)`。
+- 没有某个 section 的权限，就**不要查询、不要放进模板上下文、不要通过 JSON 返回**。
+- 出差人员相关页面的上下文里**不得出现任何预算字段**（余额、预估、扣减、阈值）。
+- 费用承担部门领导看到的是 `BUDGET_BRIEF`（预估合计、人数、城市），不是余额和阈值。
+- 禁止用 CSS 或前端条件隐藏数据来代替服务端裁剪。
+- 新增页面时，同步在 `tests/visibility/` 为每个相关角色加断言：有权限的角色能看到，无权限的角色响应中不含该内容。
+- 菜单由各 app 的 `menu.py` 贡献，不要在 `core` 里硬写别的 app 的菜单。

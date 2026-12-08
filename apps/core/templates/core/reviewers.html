@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}审批人配置 · 维保差旅{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/reviewers.css' %}?v=20261206-1">{% endblock %}
+{% block content %}
+<div class="t-page-fill" data-reviewer-search-url="{% url 'core:reviewer-search' %}">
+{% include "components/page-header.html" with title="审批人配置" subtitle="按出差类型维护费用审核员、按费用承担部门维护部门领导；名单调整即时作用于后续流程派生。" %}
+<nav class="t-admin-tabs" aria-label="后台管理功能">
+  {% for tab in admin_tabs %}<a {% if tab.name == admin_tab_active %}class="active" aria-current="page"{% endif %} href="{% url tab.url %}">{{ tab.label }}</a>{% endfor %}
+</nav>
+
+<section class="t-card t-admin-panel">
+  <div class="t-admin-section-head">
+    <div class="t-admin-section-heading">
+      <span class="t-admin-section-number" aria-hidden="true">01</span>
+      <div><h2>角色权限说明</h2><p>五个角色各自负责的环节；审批人名单只在下方两个区块维护。</p></div>
+    </div>
+  </div>
+  <div class="t-admin-account-table">
+    <table class="table align-middle">
+      <thead><tr><th scope="col">角色</th><th scope="col">权限与职责</th></tr></thead>
+      <tbody>
+        {% for note in role_notes %}
+        <tr><td><strong>{{ note.name }}</strong></td><td>{{ note.duty }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="t-admin-account-list">
+    {% for note in role_notes %}
+    <article class="t-admin-account-card">
+      <div class="t-admin-account-card-head"><div><strong>{{ note.name }}</strong></div></div>
+      <p class="t-admin-rail-note">{{ note.duty }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="t-card t-admin-panel">
+  <div class="t-admin-section-head">
+    <div class="t-admin-section-heading">
+      <span class="t-admin-section-number" aria-hidden="true">02</span>
+      <div><h2>出差类型的费用审核员</h2><p>每种出差类型单独配置；申请人提交后只流转到该类型名单内的审核员，集合内任一人处理即可。</p></div>
+    </div>
+    <span class="t-badge t-badge-info">按类型配置</span>
+  </div>
+  <div class="t-reviewer-grid">
+    {% for card in type_cards %}
+    <article class="t-reviewer-card">
+      <header class="t-reviewer-card-head">
+        <div><h3>{{ card.name }}</h3><p>费用承担部门：{{ card.department }}</p></div>
+        <span class="t-badge t-badge-neutral">{{ card.people|length }} 人</span>
+      </header>
+      <ul class="t-reviewer-people">
+        {% for person in card.people %}
+        <li class="t-reviewer-person">
+          <div class="t-reviewer-person-info">
+            <strong>{{ person.name }}</strong>
+            <span>{{ person.code }} · {{ person.department }} · {{ person.position }}</span>
+          </div>
+          <form method="post" action="{% url 'core:reviewer-remove' %}">
+            {% csrf_token %}
+            <input type="hidden" name="scope" value="type">
+            <input type="hidden" name="target" value="{{ card.pk }}">
+            <input type="hidden" name="user" value="{{ person.pk }}">
+            <button class="t-reviewer-remove" type="submit" aria-label="移除 {{ person.name }}">移除</button>
+          </form>
+        </li>
+        {% empty %}
+        <li class="t-reviewer-empty">尚未配置审核员，该类型单据提交后将无审核人可处理。</li>
+        {% endfor %}
+      </ul>
+      <div class="t-reviewer-picker" data-reviewer-picker>
+        <input type="text" class="t-reviewer-search" data-reviewer-search placeholder="输入姓名或工号，搜索后点击添加" autocomplete="off" aria-label="搜索并添加费用审核员">
+        <div class="t-reviewer-menu" data-reviewer-menu hidden></div>
+        <form method="post" action="{% url 'core:reviewer-add' %}" data-reviewer-form hidden>
+          {% csrf_token %}
+          <input type="hidden" name="scope" value="type">
+          <input type="hidden" name="target" value="{{ card.pk }}">
+          <input type="hidden" name="user" value="">
+        </form>
+      </div>
+    </article>
+    {% empty %}
+    <p class="t-admin-empty">暂无启用的出差类型。</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="t-card t-admin-panel">
+  <div class="t-admin-section-head">
+    <div class="t-admin-section-heading">
+      <span class="t-admin-section-number" aria-hidden="true">03</span>
+      <div><h2>费用承担部门的领导</h2><p>按单据的费用承担部门派生派差审批与报告签署人，集合内任一人处理即可。</p></div>
+    </div>
+    <span class="t-badge t-badge-info">按部门配置</span>
+  </div>
+  <div class="t-reviewer-grid">
+    {% for card in department_cards %}
+    <article class="t-reviewer-card">
+      <header class="t-reviewer-card-head">
+        <div><h3>{{ card.name }}</h3><p>费用承担部门领导</p></div>
+        <span class="t-badge t-badge-neutral">{{ card.people|length }} 人</span>
+      </header>
+      <ul class="t-reviewer-people">
+        {% for person in card.people %}
+        <li class="t-reviewer-person">
+          <div class="t-reviewer-person-info">
+            <strong>{{ person.name }}</strong>
+            <span>{{ person.code }} · {{ person.department }} · {{ person.position }}</span>
+          </div>
+          <form method="post" action="{% url 'core:reviewer-remove' %}">
+            {% csrf_token %}
+            <input type="hidden" name="scope" value="dept">
+            <input type="hidden" name="target" value="{{ card.pk }}">
+            <input type="hidden" name="user" value="{{ person.pk }}">
+            <button class="t-reviewer-remove" type="submit" aria-label="移除 {{ person.name }}">移除</button>
+          </form>
+        </li>
+        {% empty %}
+        <li class="t-reviewer-empty">尚未配置部门领导，派差审批将按无交集处理。</li>
+        {% endfor %}
+      </ul>
+      <div class="t-reviewer-picker" data-reviewer-picker>
+        <input type="text" class="t-reviewer-search" data-reviewer-search placeholder="输入姓名或工号，搜索后点击添加" autocomplete="off" aria-label="搜索并添加费用承担部门领导">
+        <div class="t-reviewer-menu" data-reviewer-menu hidden></div>
+        <form method="post" action="{% url 'core:reviewer-add' %}" data-reviewer-form hidden>
+          {% csrf_token %}
+          <input type="hidden" name="scope" value="dept">
+          <input type="hidden" name="target" value="{{ card.pk }}">
+          <input type="hidden" name="user" value="">
+        </form>
+      </div>
+    </article>
+    {% empty %}
+    <p class="t-admin-empty">暂无费用承担部门。</p>
+    {% endfor %}
+  </div>
+</section>
+</div>
+{% endblock %}
+{% block rail %}
+<section class="t-card t-admin-rail-card">
+  <h2>名单如何生效</h2>
+  <ul class="t-admin-rules">
+    <li>费用审核员按出差类型派生：单据属于哪个类型，就流转给该类型的审核员集合。</li>
+    <li>费用承担部门领导按单据的费用承担部门派生，与本部门领导集合比对。</li>
+    <li>集合内任一人处理即可；调整名单不影响已提交单据的历史审批意见。</li>
+  </ul>
+</section>
+<section class="t-card t-admin-rail-card">
+  <h2>添加与移除</h2>
+  <p class="t-admin-rail-note">在每个角色卡片底部输入姓名或工号，点击候选项即可加入；点人员右侧「移除」可退出该名单。所有变更都会写入操作日志。</p>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'core/reviewers.js' %}?v=20261206-1" defer></script>{% endblock %}

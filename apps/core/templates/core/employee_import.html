@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}员工批量导入 · 维保差旅{% endblock %}
+{% block content %}
+<div class="t-page-fill">
+{% include "components/page-header.html" with title="员工批量导入" subtitle="上传员工信息 xlsx 文件，系统自动校验、去重并生成员工账号。" %}
+<nav class="t-admin-tabs" aria-label="后台管理功能">
+  {% for tab in admin_tabs %}<a {% if tab.name == admin_tab_active %}class="active" aria-current="page"{% endif %} href="{% url tab.url %}">{{ tab.label }}</a>{% endfor %}
+</nav>
+<section class="t-card t-admin-panel">
+  <div class="t-admin-section-head">
+    <div class="t-admin-section-heading">
+      <span class="t-admin-section-number" aria-hidden="true">01</span>
+      <div><h2>上传文件</h2><p>必需列：员工编码、姓名、出差级别；可选列：职位、二级组织、三级组织。</p></div>
+    </div>
+    <span class="t-badge t-badge-info">.xlsx</span>
+  </div>
+  <form class="t-admin-import-form" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="t-admin-field">
+      {{ form.file }}
+      {{ form.file.errors }}
+    </div>
+    <button class="btn btn-primary" type="submit">开始导入</button>
+  </form>
+</section>
+{% if result %}
+<section class="t-card t-admin-panel">
+  <div class="t-admin-section-head">
+    <div class="t-admin-section-heading">
+      <span class="t-admin-section-number" aria-hidden="true">02</span>
+      <div><h2>导入结果</h2><p>本次导入的处理明细。</p></div>
+    </div>
+  </div>
+  <dl class="t-admin-summary t-admin-import-summary">
+    <div><dt>文件总行数</dt><dd>{{ result.total }}</dd></div>
+    <div><dt>新增账号</dt><dd>{{ result.created }}</dd></div>
+    <div><dt>更新账号</dt><dd>{{ result.updated }}</dd></div>
+    <div><dt>跳过行数</dt><dd>{{ result.skipped|length }}</dd></div>
+  </dl>
+  {% if result.skipped %}
+  <div class="t-admin-account-table">
+    <table class="table align-middle">
+      <thead><tr><th scope="col">行号</th><th scope="col">跳过原因</th></tr></thead>
+      <tbody>
+        {% for item in result.skipped %}
+        <tr><td>{{ item.row }}</td><td>{{ item.reason }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="t-admin-empty">全部行导入成功，没有跳过记录。</p>
+  {% endif %}
+</section>
+{% endif %}
+</div>
+{% endblock %}
+{% block rail %}
+<section class="t-card t-admin-rail-card">
+  <h2>导入规则</h2>
+  <ul class="t-admin-rules">
+    <li>员工编码须为纯数字工号，文件内重复的工号只取首行。</li>
+    <li>已存在的账号按文件内容更新，不会覆盖已修改的密码。</li>
+    <li>新增账号初始密码为工号，首次登录强制修改。</li>
+  </ul>
+</section>
+{% endblock %}

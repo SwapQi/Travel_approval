@@ -1,0 +1,7 @@
+{% if page.paginator.num_pages > 1 or pagination.pages > 1 %}
+<nav aria-label="分页" class="t-core-pagination">
+  {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">上一页</a>{% elif pagination.previous %}<a href="?page={{ pagination.previous }}">上一页</a>{% endif %}
+  <span>第 {% if page %}{{ page.number }}{% else %}{{ pagination.number }}{% endif %} 页</span>
+  {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">下一页</a>{% elif pagination.next %}<a href="?page={{ pagination.next }}">下一页</a>{% endif %}
+</nav>
+{% endif %}

@@ -1,0 +1,70 @@
+{% load static core_tags %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}差旅审批{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-5.3.3.min.css' %}">
+  <link rel="stylesheet" href="{% static 'core/tokens.css' %}?v=20261129-2">
+  <link rel="stylesheet" href="{% static 'core/core.css' %}?v=20261201-6">
+  <link rel="stylesheet" href="{% static 'core/prototype.css' %}?v=20261201-4">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <header class="t-topbar t-core-topbar">
+    {% if user.is_authenticated %}
+    <button class="t-core-menu-button" type="button" data-bs-toggle="offcanvas" data-bs-target="#navigation" aria-controls="navigation" aria-label="展开导航"><span aria-hidden="true">≡</span></button>
+    {% endif %}
+    <a href="{% url 'core:home' %}" class="t-core-brand"><span class="t-core-brand-mark">{% icon "file-text" %}</span>维保差旅</a>
+    <span class="t-core-brand-divider"></span>
+    <span class="t-core-tagline">维保事业部 · 差旅协同管理</span>
+    {% if user.is_authenticated %}
+    <a class="btn btn-primary t-core-new" href="{% url 'travel:create' %}">+ 发起出差</a>
+    <a class="t-core-notify" href="{% url 'core:notifications' %}">通知{% if unread_count %} <span class="t-core-count">{{ unread_count }}</span>{% endif %}</a>
+    <span class="t-core-avatar" aria-hidden="true">{{ user.display_name|default:user.username|slice:":1" }}</span>
+    <span class="t-core-user-name">{{ user.display_name|default:user.username }}</span>
+    <form action="{% url 'core:logout' %}" method="post">{% csrf_token %}<button type="submit" class="t-core-logout">退出</button></form>
+    {% endif %}
+  </header>
+  {% if user.is_authenticated %}
+  <div class="offcanvas offcanvas-start t-core-mobile-drawer" tabindex="-1" id="navigation" aria-labelledby="navigation-label">
+    <div class="offcanvas-header"><h2 id="navigation-label">维保差旅</h2><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="关闭菜单"></button></div>
+    <nav class="offcanvas-body" aria-label="手机导航">
+      {% for item in navigation %}<a class="t-core-nav-link{% if request.path == item.url %} active{% endif %}" href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
+    </nav>
+  </div>
+  {% endif %}
+  <div class="t-core-shell{% if not user.is_authenticated %} t-core-shell-guest{% endif %}">
+    {% if user.is_authenticated %}
+    <aside class="t-core-sidebar" aria-label="主导航">
+      <div class="t-core-workspace"><span class="t-core-workspace-mark">{% icon "house" %}</span><span><strong>维保事业部</strong><small>Travel Management</small></span></div>
+      <nav class="t-core-sidebar-links">
+        <p class="t-core-nav-group">工作空间</p>
+        {% for item in navigation %}
+          {% if item.order < 90 %}
+          <a class="t-core-nav-link{% if request.path == item.url %} active{% endif %}" href="{{ item.url }}">{% if item.order == 0 %}{% icon "house" %}{% else %}{% icon "file-text" %}{% endif %}{{ item.label }}</a>
+          {% endif %}
+        {% endfor %}
+        {% if has_management_navigation %}<p class="t-core-nav-group">管理与分析</p>{% endif %}
+        {% for item in navigation %}
+          {% if item.order >= 90 %}
+          <a class="t-core-nav-link{% if request.path == item.url %} active{% endif %}" href="{{ item.url }}">{% icon "file-text" %}{{ item.label }}</a>
+          {% endif %}
+        {% endfor %}
+      </nav>
+      <div class="t-core-sidebar-note"><strong>让每次出差，都有迹可循</strong><br>从任务发起，到报告闭环<br>统一业务口径，关联 EAS</div>
+    </aside>
+    {% endif %}
+    <main class="t-core-main">
+      {% for message in messages %}<div class="t-card t-core-message mb-3" role="status">{{ message }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+    <aside class="t-core-rail" aria-label="辅助信息">{% block rail %}{% endblock %}</aside>
+  </div>
+  <footer class="t-core-footer"><span>维保差旅协同平台　|　内部预览</span><span>本应用审批与 EAS 财务审批分别进行</span></footer>
+  <script src="{% static 'vendor/bootstrap-5.3.3.bundle.min.js' %}" defer></script>
+  <script src="{% static 'vendor/htmx-2.0.4.min.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,15 @@
+---
+description: 前端页面、样式、图表规则（精选自公司前端规范）
+globs: **/templates/**,**/static/**
+alwaysApply: false
+---
+
+- 先读 `docs/前端规范.md`。技术栈：Django 模板 + Bootstrap 5.3 + HTMX 2 + Lucide 图标（静态 SVG，用 `{% icon "名称" %}` 内联）+ ECharts（只在月度统计页加载）。不引入 Vue、React、jQuery、Tailwind，不使用 CDN；前端库放 `apps/core/static/vendor/`。
+- 颜色、圆角、间距只引用 `tokens.css` 的变量，不写死色值。状态用 `t-badge-ok / warn / danger / info / neutral`，并且必须显示文字。
+- 样式放自己 app 的 `static/<app>/<app>.css`，类名加前缀 `t-<app>-`；不修改 `apps/core/static/` 和 `apps/core/templates/`，需要新组件先问 A。
+- 审批类页面手机优先：单列、触控目标不小于 44px，列表在手机上改成卡片；手机上输入框字号 16px。按 375 / 768 / 1280 三档自查。
+- 一个区域只放一个主按钮；驳回必须填写原因；金额右对齐、等宽数字，负数红色，格式 `¥1,234.00`。
+- 每个列表和面板都要有加载中、空数据、出错状态；没有权限的 section 不渲染、不显示提示。
+- 图表用 ECharts 浅色主题和令牌里的色板；每个图表都要有同数据的表格和「导出 Excel」；图表数据由带权限校验的 JSON 视图提供。
+- 不用 Emoji 当图标；仅有图标的按钮要有 `aria-label`；动效只用 150–200ms 过渡。
+- 模板里的数据必须来自服务端已按 section 裁剪后的上下文，不得在模板里再查询或靠条件隐藏敏感内容。

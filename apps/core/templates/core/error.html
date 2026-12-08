@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · 差旅审批{% endblock %}
+{% block content %}
+<section class="t-card"><h1>{{ code }}</h1><p>{{ message }}</p><a href="{% url 'core:home' %}">返回工作台</a></section>
+{% endblock %}

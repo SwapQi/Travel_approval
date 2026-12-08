@@ -1,0 +1,17 @@
+---
+description: C 负责的 budget 与 monthly 模块：预算计算与月度统计
+globs: apps/budget/**,apps/monthly/**
+alwaysApply: false
+---
+
+负责人：C。
+
+budget 交付物：
+- 余额池、费用标准、预警阈值的后台页面（业务管理员 / 成本人员使用）。
+- `reserve`（预估、扣减、两级预警互斥且不阻断）、`release`、`panel_context`（完整 / 简版两个面板）。
+- 把计算写成不依赖 Django 的纯函数，并先写测试；并发扣减要有专项测试。
+
+monthly 交付物：EAS Excel 导入、三类统计页（含导出）、三级回冲。
+- 导入格式依赖开放项 #13 和 EAS 导出样例，拿到样例前只做纯函数部分。
+
+边界：不要自己判断「谁能看到预算」，可见性由 `core.api.sections_for()` 决定；你只负责按 level 生成面板数据。

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}我的账号 · 维保差旅{% endblock %}
+{% block content %}
+<div class="t-page-fill">
+{% include "components/page-header.html" with title="我的账号" subtitle="查看本人基础资料与角色权限，密码可随时修改。" %}
+<section class="t-card t-fill-card">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h2 class="h5 mb-1">{{ user.display_name|default:user.username }}</h2>
+      <p class="text-secondary small mb-0">工号 {{ user.username }}{% if user.department %} · {{ user.department.name }}{% endif %}</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{% url 'core:password-change' %}">修改密码</a>
+  </div>
+  {% if user.must_change_password %}<p class="t-badge t-badge-warn mb-4">当前账号仍为初始密码，请尽快修改。</p>{% endif %}
+  <div class="row g-3">
+    <div class="col-12 col-md-6">
+      <div class="border rounded-3 p-3 h-100"><span class="text-secondary small">工号</span><strong class="d-block mt-1">{{ user.username }}</strong></div>
+    </div>
+    <div class="col-12 col-md-6">
+      <div class="border rounded-3 p-3 h-100"><span class="text-secondary small">姓名</span><strong class="d-block mt-1">{{ user.display_name|default:"待维护" }}</strong></div>
+    </div>
+    <div class="col-12 col-md-6">
+      <div class="border rounded-3 p-3 h-100"><span class="text-secondary small">所属部门</span><strong class="d-block mt-1">{{ user.department.name|default:"待维护" }}</strong></div>
+    </div>
+    <div class="col-12 col-md-6">
+      <div class="border rounded-3 p-3 h-100"><span class="text-secondary small">岗位</span><strong class="d-block mt-1">{{ user.position|default:"待维护" }}</strong></div>
+    </div>
+    <div class="col-12 col-md-6">
+      <div class="border rounded-3 p-3 h-100"><span class="text-secondary small">出差级别</span><strong class="d-block mt-1">{{ user.get_travel_level_display }}</strong></div>
+    </div>
+    <div class="col-12 col-md-6">
+      <div class="border rounded-3 p-3 h-100"><span class="text-secondary small">可被填报为出差人员</span><strong class="d-block mt-1">{% if user.eligible_traveler %}是{% else %}否{% endif %}</strong></div>
+    </div>
+    <div class="col-12">
+      <div class="border rounded-3 p-3">
+        <span class="text-secondary small">固定角色</span>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          {% if user.is_superuser %}<span class="t-badge t-badge-info">超级管理员</span>{% endif %}
+          {% for role in roles %}<span class="t-badge t-badge-info">{{ role.name }}</span>{% endfor %}
+          {% if not user.is_superuser and not roles %}<span class="t-badge t-badge-neutral">暂无固定角色</span>{% endif %}
+        </div>
+        <p class="text-secondary small mb-0 mt-3">固定角色由超级管理员在「员工管理」中通过导入员工表统一分配，本人无法自行调整。</p>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+{% endblock %}

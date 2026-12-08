@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ title }} · 维保差旅{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'travel/apply.css' %}?v=20261206-1">{% endblock %}
+
+{% block content %}
+<div class="t-page-fill t-travel-application">
+<nav class="t-travel-breadcrumb" aria-label="面包屑"><a href="{% url 'core:home' %}">工作空间</a><span>›</span><span>出差申请</span></nav>
+<div class="t-travel-page-head">
+  <div><h1>{{ title }}</h1><p>{% if change %}在原申请基础上修改，提交后按预估费用是否增加决定是否重新审批。{% else %}先明确任务，再安排出行。带 * 的项目为必填。{% endif %}</p></div>
+  <span class="t-badge t-badge-info">{% if change %}变更申请中{% elif req and req.status == 'REVISION' %}待修改{% else %}草稿{% endif %}</span>
+</div>
+<div class="t-travel-notice" role="note">
+  仅适用于维保事业部因公出差；范围外人员、部门经理及以上、非因公事由请在 EAS 办理。
+</div>
+
+<form method="post" id="application-form" novalidate data-traveler-search-url="{% url 'travel:traveler-search' %}">
+  {% csrf_token %}
+  {{ itinerary_forms.management_form }}
+  {{ traveler_forms.management_form }}
+  {% if form.non_field_errors %}<div class="t-travel-form-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  {% if change %}
+  <section class="t-card t-travel-card" aria-labelledby="change-heading">
+    <h2 id="change-heading">变更说明</h2>
+    <div class="t-travel-field t-travel-full">
+      <label for="change-reason">变更说明（选填）</label>
+      <textarea name="change_reason" class="form-control" id="change-reason" rows="3" maxlength="5000">{{ request.POST.change_reason|default:req.change_reason }}</textarea>
+      <small>变更期间整单冻结，提交后按预估费用是否增加决定是否重新审批。</small>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="t-card t-travel-card" aria-labelledby="basic-heading">
+    <h2 id="basic-heading"><span class="t-travel-section-number">01</span>基本信息</h2>
+    <div class="t-travel-grid">
+      <div class="t-travel-field"><label for="request-number">任务审批编号</label>
+        <input id="request-number" value="{{ req.request_no|default:'提交后自动生成' }}" readonly>
+        <small>提交后可复制到 EAS 出差申请的「出差事由」。</small>
+      </div>
+      <div class="t-travel-field"><label for="lead-department">牵头部门 <span>*</span></label>
+        <input id="lead-department" value="{{ request.user.department.name }}" readonly>
+        <small>按登录账号所属部门带出。</small>
+      </div>
+      <div class="t-travel-field"><label for="{{ form.contact_name.id_for_label }}">联系人 <span>*</span></label>{{ form.contact_name }}{{ form.contact_name.errors }}</div>
+      <div class="t-travel-field"><label for="contact-code">联系人工号</label><input id="contact-code" value="{{ request.user.username }}" readonly></div>
+      <div class="t-travel-field"><label for="{{ form.contact_phone.id_for_label }}">联系电话 <span>*</span></label>{{ form.contact_phone }}{{ form.contact_phone.errors }}</div>
+      <div class="t-travel-field"><label for="cost-department">费用承担部门 <span>*</span></label>
+        <input id="cost-department" value="选择出差类型后自动带出" readonly>
+        <small>按出差类型自动带出，不可手动修改。</small>
+      </div>
+      <div class="t-travel-field t-travel-full">
+        <span class="t-travel-label">出差类型 <span>*</span></span>
+        <div class="t-travel-type-grid">
+          {% for choice in form.travel_type %}
+          <label class="t-travel-type-choice">{{ choice.tag }}<span class="t-travel-type-text">{{ choice.choice_label }}</span></label>
+          {% endfor %}
+        </div>{{ form.travel_type.errors }}
+      </div>
+      <div class="t-travel-field"><label for="{{ form.project_name.id_for_label }}">项目名称 <span>*</span></label>
+        <div class="t-project-picker" data-project-picker data-project-field="name">
+          {{ form.project_name }}
+          <div class="t-project-menu" data-project-menu hidden></div>
+        </div>
+        {{ form.project_name.errors }}
+        <small>输入关键字模糊搜索，选择后自动带出项目号。</small>
+      </div>
+      <div class="t-travel-field"><label for="{{ form.project_no.id_for_label }}">项目号 <span>*</span></label>
+        <div class="t-project-picker" data-project-picker data-project-field="no">
+          {{ form.project_no }}
+          <div class="t-project-menu" data-project-menu hidden></div>
+        </div>
+        {{ form.project_no.errors }}
+      </div>
+      <div class="t-travel-field t-travel-full"><label for="{{ form.task_source.id_for_label }}">任务来源 <span>*</span></label>{{ form.task_source }}{{ form.task_source.errors }}</div>
+      <div class="t-travel-field t-travel-full"><label for="{{ form.objectives.id_for_label }}">工作任务与目标 <span>*</span></label>{{ form.objectives }}{{ form.objectives.errors }}</div>
+    </div>
+  </section>
+
+  <section class="t-card t-travel-card" aria-labelledby="itinerary-heading">
+    <h2 id="itinerary-heading"><span class="t-travel-section-number">02</span>行程计划</h2>
+    {{ itinerary_forms.non_form_errors }}
+    <div class="t-travel-table-wrap">
+      <table class="t-travel-table"><thead><tr><th scope="col">城市</th><th scope="col">到达日期</th><th scope="col">离开日期</th><th scope="col">工作安排</th><th scope="col">操作</th></tr></thead>
+        <tbody id="itinerary-rows">
+          {% for row in itinerary_forms %}
+          <tr data-row>
+            <td>{% for hidden in row.hidden_fields %}{{ hidden }}{% endfor %}
+              <label class="visually-hidden" for="{{ row.city.id_for_label }}">第 {{ forloop.counter }} 站城市</label>{{ row.city }}{{ row.city.errors }}</td>
+            <td><label class="visually-hidden" for="{{ row.starts_on.id_for_label }}">到达日期</label>{{ row.starts_on }}{{ row.starts_on.errors }}</td>
+            <td><label class="visually-hidden" for="{{ row.ends_on.id_for_label }}">离开日期</label>{{ row.ends_on }}{{ row.ends_on.errors }}</td>
+            <td><label class="visually-hidden" for="{{ row.task.id_for_label }}">工作安排</label>{{ row.task }}{{ row.task.errors }}</td>
+            <td>{{ row.DELETE.as_hidden }}<button type="button" class="t-travel-remove" data-remove-row aria-label="移除这段行程">移除</button></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <button type="button" class="t-travel-add" data-add-row="itinerary">+ 添加行程</button>
+    <p class="t-travel-quiet">整单出发与返回日期按各段行程自动汇总，无需单独填写。</p>
+  </section>
+
+  <section class="t-card t-travel-card{% if not change %} t-fill-card{% endif %}" aria-labelledby="travelers-heading">
+    <div class="t-travel-section-head"><h2 id="travelers-heading"><span class="t-travel-section-number">03</span>出差人员</h2><small id="traveler-count">共 0 人</small></div>
+    {{ traveler_forms.non_form_errors }}
+    <div class="t-travel-table-wrap">
+      <table class="t-travel-table"><thead><tr><th scope="col">姓名 / 工号 / 部门 / 岗位</th><th scope="col">任务分工</th><th scope="col">操作</th></tr></thead>
+        <tbody id="traveler-rows">
+          {% for row in traveler_forms %}
+          <tr data-row>
+            <td>{% for hidden in row.hidden_fields %}{{ hidden }}{% endfor %}
+              <div class="t-traveler-picker" data-traveler-picker>
+                <label class="visually-hidden" for="{{ row.user.id_for_label }}">第 {{ forloop.counter }} 位出差人员</label>{{ row.user }}
+                <input type="text" class="t-traveler-search" data-traveler-search placeholder="姓名模糊搜索 / 工号精确搜索" autocomplete="off" aria-label="搜索出差人员" hidden>
+                <div class="t-traveler-menu" data-traveler-menu hidden></div>
+              </div>{{ row.user.errors }}</td>
+            <td><label class="visually-hidden" for="{{ row.assignment.id_for_label }}">任务分工</label>{{ row.assignment }}{{ row.assignment.errors }}</td>
+            <td>{{ row.DELETE.as_hidden }}<button type="button" class="t-travel-remove" data-remove-row aria-label="移除这位出差人员">移除</button></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <button type="button" class="t-travel-add" data-add-row="traveler">+ 添加出差人员</button>
+    <div class="t-travel-estimate">
+      <div class="t-travel-estimate-field">
+        <label for="{{ form.traffic_fee.id_for_label }}">交通费（单人预估，元）</label>
+        {{ form.traffic_fee }}{{ form.traffic_fee.errors }}
+        <small>每位出差人员的往返交通预估，按人数计入本单预估。</small>
+      </div>
+      <div class="t-travel-estimate-total">
+        <span>本单预估费用</span>
+        <strong class="t-num">¥{{ estimate|default:"0.00" }}</strong>
+        <small>按行程城市标准分段计算，另计每日餐补，含交通费 × 人数</small>
+      </div>
+    </div>
+    <p class="t-travel-quiet">预估仅作在途预占参考；最终审批通过后才计入部门在途预占，报告全部签署闭环后按 EAS 差旅金额转为已报销，保存草稿不扣减。</p>
+    <div class="t-travel-actions{% if not change %} t-travel-actions--end{% endif %}">
+      {% if change %}<small>变更期间整单冻结；提交后费用未增加则自动通过，增加则重新走两级审批。</small>{% endif %}
+      <div>{% if change %}
+        <button class="btn btn-outline-secondary" type="submit" name="action" value="save-change">保存变更</button>
+        <button class="btn btn-primary" type="submit" name="action" value="submit-change">提交变更 →</button>
+        {% else %}
+        <button class="btn btn-outline-secondary" type="submit" name="action" value="save">保存草稿</button>
+        <button class="btn btn-primary" type="submit" name="action" value="submit">提交审批 →</button>
+        {% endif %}</div>
+    </div>
+  </section>
+</form>
+{% if not change and not req and not form.is_bound %}
+<div class="modal fade t-application-intro-modal" id="application-intro-modal" tabindex="-1" aria-labelledby="application-intro-text" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body">
+       <p class="t-application-intro-text" id="application-intro-text">
+          填写出差申请任务审批表前须知：<br>该表单仅适用于出差人员为<span style="color:red;">维保事业部员工</span>且费用承担部门的是<span style="color:red;">维保事业部</span>
+       </p>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">我已确认</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% if change %}
+<div class="t-travel-actions t-travel-actions--secondary">
+  <a class="btn btn-outline-secondary" href="{% url 'travel:detail' req.pk %}">返回单据详情</a>
+  <form method="post" action="{% url 'travel:withdraw' req.pk %}">{% csrf_token %}<button type="submit" class="btn btn-outline-danger" onclick="return confirm('撤回将取消整单，如需出差需重新填写申请，确认撤回？')">撤回整单</button></form>
+</div>
+{% endif %}
+<template id="itinerary-template">
+  <tr data-row>
+    <td>{% for hidden in itinerary_forms.empty_form.hidden_fields %}{{ hidden }}{% endfor %}<label class="visually-hidden" for="{{ itinerary_forms.empty_form.city.id_for_label }}">行程城市</label>{{ itinerary_forms.empty_form.city }}</td>
+    <td><label class="visually-hidden" for="{{ itinerary_forms.empty_form.starts_on.id_for_label }}">到达日期</label>{{ itinerary_forms.empty_form.starts_on }}</td>
+    <td><label class="visually-hidden" for="{{ itinerary_forms.empty_form.ends_on.id_for_label }}">离开日期</label>{{ itinerary_forms.empty_form.ends_on }}</td>
+    <td><label class="visually-hidden" for="{{ itinerary_forms.empty_form.task.id_for_label }}">工作安排</label>{{ itinerary_forms.empty_form.task }}</td>
+    <td>{{ itinerary_forms.empty_form.DELETE.as_hidden }}<button type="button" class="t-travel-remove" data-remove-row aria-label="移除这段行程">移除</button></td>
+  </tr>
+</template>
+<template id="traveler-template">
+  <tr data-row>
+    <td>{% for hidden in traveler_forms.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+      <div class="t-traveler-picker" data-traveler-picker>
+        <label class="visually-hidden" for="{{ traveler_forms.empty_form.user.id_for_label }}">出差人员</label>{{ traveler_forms.empty_form.user }}
+        <input type="text" class="t-traveler-search" data-traveler-search placeholder="姓名模糊搜索 / 工号精确搜索" autocomplete="off" aria-label="搜索出差人员" hidden>
+        <div class="t-traveler-menu" data-traveler-menu hidden></div>
+      </div>{{ traveler_forms.empty_form.user.errors }}</td>
+    <td><label class="visually-hidden" for="{{ traveler_forms.empty_form.assignment.id_for_label }}">任务分工</label>{{ traveler_forms.empty_form.assignment }}</td>
+    <td>{{ traveler_forms.empty_form.DELETE.as_hidden }}<button type="button" class="t-travel-remove" data-remove-row aria-label="移除这位出差人员">移除</button></td>
+  </tr>
+</template>
+{{ type_options|json_script:"travel-type-options" }}
+{{ project_options|json_script:"project-options" }}
+</div>
+{% endblock %}
+
+{% block rail %}
+<section class="t-travel-rail-panel"><h2>预计审批路径</h2>
+  <ol class="t-travel-flow">
+    <li><strong>费用审核员审批</strong><small id="flow-checkers">选择出差类型后显示审核员</small></li>
+    <li><strong id="flow-leader-title">费用承担部门领导审批</strong><small id="flow-leaders">无领导交集时，由费用部门领导审批</small></li>
+    <li><strong>派发个人报告待办</strong><small id="flow-travelers">按人员工号分别派发</small></li>
+    <li><strong>关联 EAS 申请</strong><small>提交后将唯一编号填写至 EAS「出差事由」</small></li>
+  </ol>
+</section>
+<section class="t-travel-rail-panel"><h2>费用概览</h2>
+  <div class="t-travel-key-row"><span>费用归属</span><strong id="rail-department">待选择类型</strong></div>
+  <div class="t-travel-key-row"><span>本单预估</span><strong class="t-num">¥{{ estimate|default:"0.00" }}</strong></div>
+  <div class="t-travel-rail-notice">预估按城市标准、分段天数与每日餐补计算，含交通费 × 人数；最终审批通过后才计入部门在途预占，保存草稿不扣款。</div>
+</section>
+<section class="t-travel-rail-panel"><h2>填写提示</h2>
+  <p>费用承担部门随出差类型自动更新，不能人工修改。</p>
+  <p>行程可以分多站；人员按工号识别，请核对任务分工。</p>
+  <p>提交审批后，可在单据详情复制编号至 EAS。</p>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'travel/apply.js' %}?v=20261206-1" defer></script>{% endblock %}

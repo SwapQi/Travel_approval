@@ -1,0 +1,7 @@
+Django==5.2.19
+asgiref==3.13.0
+sqlparse==0.6.1
+psycopg[binary]==3.3.9
+gunicorn==23.0.0
+packaging==26.4
+openpyxl==3.1.5

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · 维保差旅{% endblock %}
+{% block content %}
+<div class="t-page-fill">
+{% include "components/page-header.html" with title=title subtitle="超级管理员维护员工账号，所有变更写入操作日志。" %}
+<nav class="t-admin-tabs" aria-label="后台管理功能">
+  {% for tab in admin_tabs %}<a {% if tab.name == admin_tab_active %}class="active" aria-current="page"{% endif %} href="{% url tab.url %}">{{ tab.label }}</a>{% endfor %}
+</nav>
+<section class="t-card t-admin-panel">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="row g-3">
+      <div class="col-12 col-md-6">
+        <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+        {{ form.username }}
+        {{ form.username.errors }}
+        {% if form.instance.pk %}<p class="form-text">工号是登录账号，不支持修改。</p>{% endif %}
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label" for="{{ form.display_name.id_for_label }}">{{ form.display_name.label }}</label>
+        {{ form.display_name }}
+        {{ form.display_name.errors }}
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label" for="{{ form.position.id_for_label }}">{{ form.position.label }}</label>
+        {{ form.position }}
+        {{ form.position.errors }}
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label" for="{{ form.department.id_for_label }}">{{ form.department.label }}</label>
+        {{ form.department }}
+        {{ form.department.errors }}
+      </div>
+      <div class="col-12 col-md-4">
+        <label class="form-label" for="{{ form.travel_level.id_for_label }}">{{ form.travel_level.label }}</label>
+        {{ form.travel_level }}
+        {{ form.travel_level.errors }}
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="form-check">
+          {{ form.eligible_traveler }}
+          <label class="form-check-label" for="{{ form.eligible_traveler.id_for_label }}">{{ form.eligible_traveler.label }}</label>
+        </div>
+        {{ form.eligible_traveler.errors }}
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="form-check">
+          {{ form.is_active }}
+          <label class="form-check-label" for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
+        </div>
+        {{ form.is_active.errors }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">{{ form.roles.label }}</label>
+        {{ form.roles }}
+        {{ form.roles.errors }}
+        <p class="form-text">出差级别日常调整由「出差级别」页维护；固定角色用于授予后台管理权限。</p>
+      </div>
+    </div>
+    {% if not form.instance.pk %}<p class="form-text">新增员工不设置密码：初始密码为工号，首次登录时强制修改。</p>{% endif %}
+    <div class="t-admin-form-actions">
+      <button class="btn btn-primary" type="submit">保存</button>
+      <a class="btn btn-outline-secondary" href="{% url 'core:employee-list' %}">返回</a>
+    </div>
+  </form>
+</section>
+</div>
+{% endblock %}
+{% block rail %}
+<section class="t-card t-admin-rail-card">
+  <h2>填写说明</h2>
+  <ul class="t-admin-rules">
+    <li>工号必须唯一，作为登录账号使用。</li>
+    <li>出差级别仅允许 A、B、C 三档。</li>
+    <li>停用账号无法登录，历史单据保留。</li>
+  </ul>
+</section>
+{% endblock %}

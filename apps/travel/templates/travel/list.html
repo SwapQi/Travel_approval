@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% load static %}
+
+{% block title %}{{ title }} · 差旅审批{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'travel/apply.css' %}">{% endblock %}
+
+{% block content %}
+<div class="t-page-fill">
+<div class="t-travel-page-head t-travel-list-head">
+  <div>{% include "components/page-header.html" %}</div>
+  <a class="btn btn-primary" href="{% url 'travel:create' %}">发起新的申请</a>
+</div>
+
+{% if requests %}
+<div class="t-card t-fill-card">
+  <table class="table align-middle mb-0">
+    <thead>
+      <tr>
+        <th>编号</th>
+        <th>类型</th>
+        <th>出差人</th>
+        <th>状态</th>
+        <th>提交时间</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for req in requests %}
+      <tr>
+        <td>
+          {% if req.request_no %}
+          <a href="{% url 'travel:detail' req.pk %}">{{ req.request_no }}</a>
+          {% else %}
+          <a href="{% url 'travel:detail' req.pk %}">草稿</a>
+          {% endif %}
+        </td>
+        <td>{{ req.travel_type.name }}</td>
+        <td>{{ req.traveler_count }} 人</td>
+        <td>
+          {% if req.status == 'DRAFT' %}
+          <span class="t-badge t-badge-neutral">草稿</span>
+          {% elif req.status == 'PENDING_COST_APPROVAL' %}
+          <span class="t-badge t-badge-info">待费用审批</span>
+          {% elif req.status == 'PENDING_APPROVAL' %}
+          <span class="t-badge t-badge-warn">待派差审批</span>
+          {% elif req.status == 'REVISION' %}
+          <span class="t-badge t-badge-danger">已驳回待修改</span>
+          {% elif req.status == 'APPROVED' %}
+          <span class="t-badge t-badge-ok">差前已通过</span>
+          {% elif req.status == 'REPORTING' %}
+          <span class="t-badge t-badge-info">报告中</span>
+          {% elif req.status == 'CHANGING' %}
+          <span class="t-badge t-badge-warn">变更申请中</span>
+          {% elif req.status == 'CLOSED' %}
+          <span class="t-badge t-badge-ok">已闭环</span>
+          {% elif req.status == 'CANCELLED' %}
+          <span class="t-badge t-badge-neutral">已取消出差</span>
+          {% else %}
+          <span class="t-badge">{{ req.get_status_display }}</span>
+          {% endif %}
+        </td>
+        <td class="text-muted small">{{ req.submitted_at|date:"Y-m-d H:i"|default:"—" }}</td>
+        <td class="text-end">
+          <div class="t-travel-list-actions">
+            {% if req.status == 'DRAFT' %}
+            <a href="{% url 'travel:edit' req.pk %}" class="btn btn-sm btn-primary">继续填写</a>
+            {% elif req.status == 'REVISION' %}
+            <a href="{% url 'travel:edit' req.pk %}" class="btn btn-sm btn-primary">修改并重提</a>
+            {% elif req.status == 'CHANGING' %}
+            <a href="{% url 'travel:change-edit' req.pk %}" class="btn btn-sm btn-primary">继续变更</a>
+            {% endif %}
+            <a href="{% url 'travel:detail' req.pk %}" class="btn btn-sm btn-outline-primary">查看</a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+{% include "components/empty-state.html" with message="最近 3 个月暂无单据" %}
+{% endif %}
+
+{% include "components/pagination.html" %}
+</div>
+{% endblock %}

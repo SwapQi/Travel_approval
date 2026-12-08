@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}员工管理 · 维保差旅{% endblock %}
+{% block content %}
+<div class="t-page-fill">
+{% include "components/page-header.html" with title="员工管理" subtitle="维护员工账号信息：工号为登录账号，新增或导入的员工初始密码为工号，首次登录须修改密码。" %}
+<nav class="t-admin-tabs" aria-label="后台管理功能">
+  {% for tab in admin_tabs %}<a {% if tab.name == admin_tab_active %}class="active" aria-current="page"{% endif %} href="{% url tab.url %}">{{ tab.label }}</a>{% endfor %}
+</nav>
+<section class="t-card t-admin-panel">
+  <div class="t-admin-section-head">
+    <div class="t-admin-section-heading">
+      <span class="t-admin-section-number" aria-hidden="true">01</span>
+      <div><h2>员工目录</h2><p>共 {{ page.paginator.count }} 名员工。</p></div>
+    </div>
+    <div class="t-admin-section-actions">
+      <a class="btn btn-outline-primary" href="{% url 'core:employee-import' %}">批量导入</a>
+      <a class="btn btn-primary" href="{% url 'core:employee-create' %}">新增员工</a>
+    </div>
+  </div>
+  <form class="t-admin-search" method="get" action="{% url 'core:employee-list' %}" role="search">
+    <label class="visually-hidden" for="q">搜索</label>
+    <input id="q" name="q" type="search" value="{{ keyword }}" placeholder="工号精确搜索或姓名模糊搜索" maxlength="100">
+    <button class="btn btn-outline-primary" type="submit">搜索</button>
+    {% if keyword %}<a href="{% url 'core:employee-list' %}">清除</a>{% endif %}
+  </form>
+  <div class="t-admin-account-table">
+    <table class="table align-middle">
+      <thead><tr>
+        <th scope="col">工号</th><th scope="col">姓名</th><th scope="col">职位</th><th scope="col">部门</th>
+        <th scope="col">出差级别</th><th scope="col">可填报</th><th scope="col">状态</th><th scope="col">操作</th>
+      </tr></thead>
+      <tbody>
+        {% for person in page %}
+        <tr>
+          <td class="t-admin-account-code">{{ person.username }}</td>
+          <td><strong>{{ person.display_name|default:person.username }}</strong></td>
+          <td>{{ person.position|default:"—" }}</td>
+          <td>{{ person.department.name|default:"待维护" }}</td>
+          <td>{{ person.get_travel_level_display }}</td>
+          <td><span class="t-badge {% if person.eligible_traveler %}t-badge-ok{% else %}t-badge-neutral{% endif %}">{% if person.eligible_traveler %}是{% else %}否{% endif %}</span></td>
+          <td><span class="t-badge {% if person.is_active %}t-badge-ok{% else %}t-badge-danger{% endif %}">{% if person.is_active %}有效{% else %}停用{% endif %}</span></td>
+          <td class="t-admin-account-actions">
+            <a href="{% url 'core:employee-edit' person.pk %}">编辑</a>
+            <form class="d-inline" method="post" action="{% url 'core:employee-reset-password' person.pk %}" onsubmit="return confirm('确定将 {{ person.username }} 的密码重置为工号吗？');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-link p-0 align-baseline">重置密码</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}<tr><td colspan="8" class="t-admin-empty">没有员工记录。</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="t-admin-account-list">
+    {% for person in page %}
+    <article class="t-admin-account-card">
+      <div class="t-admin-account-card-head">
+        <div><strong>{{ person.display_name|default:person.username }}</strong><span>{{ person.username }}</span></div>
+        <span class="t-badge {% if person.is_active %}t-badge-ok{% else %}t-badge-danger{% endif %}">{% if person.is_active %}有效{% else %}停用{% endif %}</span>
+      </div>
+      <dl>
+        <dt>职位</dt><dd>{{ person.position|default:"—" }}</dd>
+        <dt>部门</dt><dd>{{ person.department.name|default:"待维护" }}</dd>
+        <dt>出差级别</dt><dd>{{ person.get_travel_level_display }}</dd>
+      </dl>
+      <div class="t-admin-account-card-actions d-flex gap-2 mt-3">
+        <a class="btn btn-outline-primary" href="{% url 'core:employee-edit' person.pk %}">编辑</a>
+        <form method="post" action="{% url 'core:employee-reset-password' person.pk %}" onsubmit="return confirm('确定将 {{ person.username }} 的密码重置为工号吗？');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-secondary">重置密码</button>
+        </form>
+      </div>
+    </article>
+    {% empty %}<p class="t-admin-empty">没有员工记录。</p>{% endfor %}
+  </div>
+</section>
+{% include "components/pagination.html" %}
+</div>
+{% endblock %}
+{% block rail %}
+<section class="t-card t-admin-rail-card">
+  <h2>管理概览</h2>
+  <dl class="t-admin-summary">
+    <div><dt>员工总数</dt><dd>{{ page.paginator.count }}</dd></div>
+    <div><dt>当前页</dt><dd>{{ page.number }} / {{ page.paginator.num_pages }}</dd></div>
+    <div><dt>搜索关键词</dt><dd>{{ keyword|default:"—" }}</dd></div>
+  </dl>
+</section>
+<section class="t-card t-admin-rail-card">
+  <h2>维护规则</h2>
+  <ul class="t-admin-rules">
+    <li>工号是登录账号，新增员工初始密码即工号，首次登录强制修改密码。</li>
+    <li>删除存在关联单据的员工会被拦截，可改为停用。</li>
+    <li>重置密码会把密码恢复为工号，并要求该员工下次登录时修改。</li>
+    <li>全部编辑、删除、重置密码和导入操作都会写入操作日志。</li>
+  </ul>
+</section>
+{% endblock %}

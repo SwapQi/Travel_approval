@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% load static %}
+
+{% block title %}{{ title }} · 差旅审批{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'travel/apply.css' %}?v=20261202-3">{% endblock %}
+
+{% block content %}
+<div class="t-page-fill">
+{% include "components/page-header.html" %}
+
+<nav class="t-approval-tabs" aria-label="审批台视图切换">
+  <a href="?tab=pending" class="{% if tab != 'history' %}is-active{% endif %}">待审批{% if pending_count %}<span>{{ pending_count }}</span>{% endif %}</a>
+  <a href="?tab=history" class="{% if tab == 'history' %}is-active{% endif %}">审批记录{% if history_count %}<span>{{ history_count }}</span>{% endif %}</a>
+</nav>
+
+{% if tab == 'history' %}
+{% if history %}
+<div class="t-travel-task-list t-list-fill">
+  {% for record in history %}
+  <article class="t-card t-travel-task-card is-history">
+    <div class="t-travel-task-card-head">
+      <div><span>{{ record.request.get_status_display }} · 出差申请</span><a class="t-travel-task-number" href="{% url 'travel:detail' record.request.pk %}">{{ record.request.request_no|default:"—" }}</a></div>
+      <div class="t-travel-task-actions">
+        <span class="t-approval-result {% if record.approved %}is-pass{% else %}is-reject{% endif %}">{% if record.approved %}已通过{% else %}已驳回{% endif %}</span>
+        <a href="{% url 'travel:detail' record.request.pk %}" class="btn btn-sm btn-outline-secondary">查看</a>
+      </div>
+    </div>
+    {% include "travel/_request_meta.html" with req=record.request %}
+    <p class="t-approval-meta-line">{{ record.created_at|date:"Y-m-d H:i" }}{% if record.comment %} · 审批意见：{{ record.comment }}{% endif %}</p>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+{% include "components/empty-state.html" with message="暂无费用审核记录" %}
+{% endif %}
+{% else %}
+{% if tasks %}
+<div class="t-travel-task-list t-list-fill">
+  {% for task in tasks %}
+  <article class="t-card t-travel-task-card">
+    <div class="t-travel-task-card-head">
+      <div><span>{{ task.request.get_status_display }} · 出差申请</span><a class="t-travel-task-number" href="{% url 'travel:detail' task.request.pk %}">{{ task.request.request_no|default:"—" }}</a></div>
+      <div class="t-travel-task-actions">
+        <a href="{% url 'travel:detail' task.request.pk %}" class="btn btn-sm btn-outline-secondary">查看</a>
+        {% if task.request.status == 'PENDING_COST_APPROVAL' %}
+        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#stationApproveModal" data-station-action="{% url 'travel:cost-approve' task.request.pk %}" data-station-title="费用审核同意">审批</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#stationRejectModal" data-station-action="{% url 'travel:cost-reject' task.request.pk %}" data-station-title="费用审核驳回">驳回</button>
+        {% else %}
+        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#stationCheckModal" data-station-action="{% url 'travel:check-done' task.pk %}" data-station-title="完成查验">查验</button>
+        {% endif %}
+      </div>
+    </div>
+    {% include "travel/_request_meta.html" with req=task.request %}
+  </article>
+  {% endfor %}
+</div>
+{% include "travel/_station_modals.html" %}
+{% else %}
+{% include "components/empty-state.html" with message="暂无待处理的费用审核单据" %}
+{% endif %}
+{% endif %}
+
+{% include "components/pagination.html" %}
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'travel/station.js' %}?v=20261202-2"></script>{% endblock %}

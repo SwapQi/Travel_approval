@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% load static core_tags %}
+{% block title %}财务分析 · 维保差旅{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'monthly/monthly.css' %}?v=20261206-2">{% endblock %}
+{% block content %}
+<div class="t-page-fill">
+{% include "components/page-header.html" with title="财务分析" subtitle="按申请提交月份统计部门出差情况与出差类型情况；出差占比与 TOP10 项目按出差报告填写的 EAS 差旅金额统计。" %}
+<form class="t-monthly-filter" method="get" action="{% url 'monthly:dashboard' %}">
+  <div>
+    <label class="form-label" for="month-select">统计月份（按申请提交月份）</label>
+    <select class="form-select" id="month-select" name="month">
+      {% for item in stats.months %}
+      <option value="{{ item|date:'Y-m' }}"{% if item == stats.month %} selected{% endif %}>{{ item|date:'Y年n月' }}</option>
+      {% endfor %}
+      {% if stats.month not in stats.months %}
+      <option value="{{ stats.month|date:'Y-m' }}" selected>{{ stats.month|date:'Y年n月' }}</option>
+      {% endif %}
+    </select>
+  </div>
+  <div class="t-monthly-filter-actions">
+    <button class="btn btn-primary" type="submit">查询</button>
+    <a class="btn btn-outline-secondary" href="{% url 'monthly:export' %}?month={{ stats.month|date:'Y-m' }}">导出全部 Excel</a>
+  </div>
+</form>
+<section class="t-monthly-highlight" aria-label="费用管控成效">
+  <div class="t-monthly-highlight-copy">
+    <span class="t-monthly-highlight-tag">管控成效</span>
+    <h2>驳回申请 · 节约金额</h2>
+    <p>费用审核与派差审批驳回后流程终止，未实际出差产生的预估差旅费用即为节约金额（截止当前时间全量统计）。</p>
+  </div>
+  <div class="t-monthly-highlight-metrics">
+    <div class="t-monthly-highlight-metric">
+      <span>驳回申请</span>
+      <strong>{{ rejection.count }}<small>单</small></strong>
+    </div>
+    <div class="t-monthly-highlight-metric t-monthly-highlight-accent">
+      <span>节约金额</span>
+      <strong>{{ rejection.amount_label }}<small>元</small></strong>
+    </div>
+  </div>
+</section>
+{% if stats.has_data %}
+<div class="t-monthly-kpis" aria-label="财务分析指标">
+  <article class="t-card t-monthly-kpi">
+    <div class="t-monthly-kpi-head"><span>出差单数</span><small>{{ stats.month_label }}</small></div>
+    <strong class="t-monthly-kpi-value">{{ stats.kpis.requests }}</strong>
+    <p>全部已提交且未取消的单据（不含草稿与已取消）</p>
+  </article>
+  <article class="t-card t-monthly-kpi">
+    <div class="t-monthly-kpi-head"><span>出差人次</span><small>按人员清单累计</small></div>
+    <strong class="t-monthly-kpi-value">{{ stats.kpis.travelers }}</strong>
+    <p>出差人员所属部门可能不同于牵头人部门</p>
+  </article>
+  <article class="t-card t-monthly-kpi">
+    <div class="t-monthly-kpi-head"><span>预估费用总额（元）</span><small>实时估算</small></div>
+    <strong class="t-monthly-kpi-value">{{ stats.kpis.estimate_label }}</strong>
+    <p>按级别 × 城市类别 × 分段天数 + 每日餐补 + 交通费实时计算</p>
+  </article>
+  <article class="t-card t-monthly-kpi">
+    <div class="t-monthly-kpi-head"><span>涉及部门数</span><small>出差人员所属部门</small></div>
+    <strong class="t-monthly-kpi-value">{{ stats.kpis.departments }}</strong>
+    <p>按出差人员清单所属部门去重，与牵头人部门无关</p>
+  </article>
+</div>
+<section class="t-card t-switch-card" aria-labelledby="monthly-switch-heading">
+  <div class="t-switch-head">
+    <h2 id="monthly-switch-heading">部门与类型分析</h2>
+    <div class="t-segmented t-segmented-nowrap" role="tablist" aria-label="财务分析维度切换">
+      <button type="button" class="is-active" id="monthly-tab-traveler" role="tab" aria-selected="true" aria-controls="monthly-panel-traveler" data-switch-tab="traveler">各部门出差人次</button>
+      <button type="button" id="monthly-tab-dept-share" role="tab" aria-selected="false" aria-controls="monthly-panel-dept-share" data-switch-tab="dept_share">各部门出差占比</button>
+      <button type="button" id="monthly-tab-project" role="tab" aria-selected="false" aria-controls="monthly-panel-project" data-switch-tab="project">TOP10项目</button>
+      <button type="button" id="monthly-tab-type" role="tab" aria-selected="false" aria-controls="monthly-panel-type" data-switch-tab="type">各出差类型支出</button>
+    </div>
+  </div>
+  <div class="t-switch-body">
+    <div class="t-switch-panel is-active" id="monthly-panel-traveler" role="tabpanel" aria-labelledby="monthly-tab-traveler" data-switch-panel="traveler">
+      <div class="t-monthly-section-head">
+        <div><h2>各部门出差人次</h2><p>按出差人员所属部门统计出差频次，人员可能来自牵头人以外的部门</p></div>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'monthly:export' %}?month={{ stats.month|date:'Y-m' }}&amp;block=traveler_dept">导出 Excel</a>
+      </div>
+      <div class="t-monthly-chart" id="chart-traveler-dept" role="img" aria-label="各部门出差人次柱状图"></div>
+      <div class="t-admin-account-table t-monthly-table">
+        <table class="table align-middle mb-0">
+          <thead><tr><th scope="col">部门</th><th scope="col" class="text-end">出差人次</th><th scope="col" class="text-end">人次占比</th></tr></thead>
+          <tbody>
+            {% for row in stats.traveler_dept %}
+            <tr><td>{{ row.label }}</td><td class="t-num">{{ row.count }}</td><td class="t-num">{{ row.share }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="t-switch-panel" id="monthly-panel-dept-share" role="tabpanel" aria-labelledby="monthly-tab-dept-share" data-switch-panel="dept_share" hidden>
+      <div class="t-monthly-section-head">
+        <div><h2>各部门出差占比</h2><p>以出差报告的 EAS 差旅金额为口径；一级色块为二级部门，内部小块为三级部门</p></div>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'monthly:export' %}?month={{ stats.month|date:'Y-m' }}&amp;block=dept_share">导出 Excel</a>
+      </div>
+      <div class="t-monthly-chart" id="chart-dept-share" role="img" aria-label="各部门出差占比矩形树图"></div>
+      <div class="t-admin-account-table t-monthly-table t-monthly-table-scroll">
+        <table class="table align-middle mb-0">
+          <thead><tr><th scope="col">二级部门</th><th scope="col">三级部门</th><th scope="col" class="text-end">EAS 差旅金额（元）</th><th scope="col" class="text-end">金额占比</th></tr></thead>
+          <tbody>
+            {% for row in stats.dept_share %}
+            <tr><td>{{ row.dept }}</td><td>{{ row.group }}</td><td class="t-num">{{ row.amount_label }}</td><td class="t-num">{{ row.share }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="t-switch-panel" id="monthly-panel-project" role="tabpanel" aria-labelledby="monthly-tab-project" data-switch-panel="project" hidden>
+      <div class="t-monthly-section-head">
+        <div><h2>TOP10项目</h2><p>按项目号归集出差报告 EAS 差旅金额，降序展示前 10 项，其余合并为「其他」</p></div>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'monthly:export' %}?month={{ stats.month|date:'Y-m' }}&amp;block=project_top">导出 Excel</a>
+      </div>
+      <div class="t-monthly-chart" id="chart-project-top" role="img" aria-label="TOP10项目横向柱状图"></div>
+      <div class="t-admin-account-table t-monthly-table">
+        <table class="table align-middle mb-0">
+          <thead><tr><th scope="col">项目（项目号 / 名称前6字）</th><th scope="col" class="text-end">EAS 差旅金额（元）</th><th scope="col" class="text-end">金额占比</th></tr></thead>
+          <tbody>
+            {% for row in stats.project_top %}
+            <tr><td>{{ row.label }}</td><td class="t-num">{{ row.amount_label }}</td><td class="t-num">{{ row.share }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="t-switch-panel" id="monthly-panel-type" role="tabpanel" aria-labelledby="monthly-tab-type" data-switch-panel="type" hidden>
+      <div class="t-monthly-section-head">
+        <div><h2>各出差类型支出</h2><p>五类出差类型的单数与预估费用金额</p></div>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'monthly:export' %}?month={{ stats.month|date:'Y-m' }}&amp;block=travel_type">导出 Excel</a>
+      </div>
+      <div class="t-monthly-chart" id="chart-travel-type" role="img" aria-label="各出差类型支出柱状图"></div>
+      <div class="t-admin-account-table t-monthly-table">
+        <table class="table align-middle mb-0">
+          <thead><tr><th scope="col">出差类型</th><th scope="col" class="text-end">单数</th><th scope="col" class="text-end">预估金额（元）</th><th scope="col" class="text-end">金额占比</th></tr></thead>
+          <tbody>
+            {% for row in stats.travel_type %}
+            <tr><td>{{ row.label }}</td><td class="t-num">{{ row.count }}</td><td class="t-num">{{ row.amount_label }}</td><td class="t-num">{{ row.share }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{{ stats.chart.traveler_dept|json_script:"chart-data-traveler-dept" }}
+{{ stats.chart.dept_share|json_script:"chart-data-dept-share" }}
+{{ stats.chart.project_top|json_script:"chart-data-project-top" }}
+{{ stats.chart.travel_type|json_script:"chart-data-travel-type" }}
+{% else %}
+<section class="t-card t-monthly-panel">
+  <div class="t-monthly-section-head">
+    <div><h2>部门出差与出差类型统计</h2><p>有已提交单据后自动生成图表、同数据表格与导出</p></div>
+    <span class="t-badge t-badge-neutral">暂无数据</span>
+  </div>
+  <div class="t-monthly-empty">
+    <span class="t-monthly-empty-icon">{% icon "file-text" %}</span>
+    <h3>{{ stats.month_label }}暂无已提交的出差单据</h3>
+    <p>统计范围为全部已提交且未取消（不含草稿与已取消）的单据。可从上方切换其他月份，或先提交出差申请单。</p>
+  </div>
+</section>
+{% endif %}
+{{ report_stats.departments|json_script:"chart-data-report-progress" }}
+</div>
+{% endblock %}
+{% block rail %}
+<section class="t-card t-monthly-rail-card t-report-rail" aria-labelledby="report-stats-heading">
+  <h2 id="report-stats-heading">出差报告统计</h2>
+  <div class="t-report-pies">
+    {% for dept in report_stats.departments %}
+    <div class="t-report-pie-item">
+      <div class="t-report-pie" id="chart-report-{{ forloop.counter0 }}" role="img" aria-label="{{ dept.label }}出差报告完成率 {{ dept.rate }}%"></div>
+      <strong class="t-report-pie-dept">{{ dept.label }}</strong>
+      <span class="t-report-pie-meta">已完成 {{ dept.signed }} / {{ dept.total }} 份</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendor/echarts-5.5.1.min.js' %}" defer></script>
+<script src="{% static 'core/switch-panels.js' %}?v=20261201-4" defer></script>
+<script src="{% static 'monthly/monthly.js' %}?v=20261206-6" defer></script>
+{% endblock %}

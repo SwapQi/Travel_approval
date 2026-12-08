@@ -1,0 +1,239 @@
+.t-travel-breadcrumb { display: flex; gap: 9px; margin-bottom: 12px; color: var(--t-text-3); font-size: 11px; }
+.t-travel-breadcrumb a { color: var(--t-text-3); text-decoration: none; }
+.t-travel-breadcrumb a:hover { color: var(--t-brand); }
+.t-travel-page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.t-travel-page-head h1 { margin: 0; font-size: 24px; font-weight: 700; }
+.t-travel-page-head p { margin: 5px 0 0; color: var(--t-text-2); font-size: 12px; }
+.t-travel-page-head .t-core-page-header { margin-bottom: 0; }
+.t-travel-list-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+/* 我的出差申请：单据卡撑满页内填充高度，底部与左侧栏底部对齐。 */
+.t-page-fill > .t-card { flex: 1 1 auto; margin-bottom: 0; }
+.t-travel-notice { margin-bottom: 20px; padding: 13px 14px; border: 1px solid var(--t-border); border-radius: var(--t-radius-sm); background: var(--t-brand-soft); color: var(--t-brand-hover); font-size: 12px; }
+.t-travel-form-error { margin-bottom: 16px; padding: 12px 14px; border-radius: var(--t-radius-sm); background: var(--t-danger-bg); color: var(--t-danger); }
+.t-travel-card { margin-bottom: 20px; padding: 20px; }
+.t-travel-card h2 { display: flex; align-items: center; gap: 9px; margin: 0 0 18px; font-size: 16px; }
+.t-travel-section-head { display: flex; align-items: center; justify-content: space-between; }
+.t-travel-section-head small { margin-bottom: 18px; color: var(--t-text-2); }
+.t-travel-section-number { display: inline-grid; place-items: center; flex: 0 0 23px; height: 23px; border-radius: 6px; background: var(--t-brand-soft); color: var(--t-brand); font-size: 11px; }
+.t-travel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 16px; }
+.t-travel-full { grid-column: 1 / -1; }
+.t-travel-field { min-width: 0; }
+.t-travel-field label, .t-travel-label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; }
+.t-travel-field label span, .t-travel-label span { color: var(--t-danger); }
+.t-travel-field small { display: block; margin-top: 5px; color: var(--t-text-3); font-size: 11px; }
+.t-travel-field textarea { min-height: 96px; }
+.t-travel-type-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.t-core-main .t-travel-type-choice { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; margin: 0; padding: 7px 4px; border: 1px solid var(--t-border); border-radius: var(--t-radius-sm); background: var(--t-surface); color: #00bfff; font-size: 11px; text-align: center; cursor: pointer; }
+.t-travel-type-choice .t-travel-type-text { display: flex; flex-direction: column; align-items: center; line-height: 1.4; }
+.t-travel-type-choice .t-travel-type-name, .t-travel-type-choice .t-travel-type-note { display: block; color: #00bfff; }
+.t-travel-type-choice:has(input:checked) { border-color: var(--t-brand); background: var(--t-brand-soft); color: #00bfff; }
+.t-core-main .t-travel-type-choice input { display: inline-block; width: 14px; height: 14px; min-height: 0; margin: 0; accent-color: var(--t-brand); }
+.t-travel-dates { margin-bottom: 17px; }
+.t-travel-date-range { display: flex; align-items: center; gap: 9px; }
+.t-travel-date-range input { flex: 1; min-width: 0; }
+.t-travel-date-range span, .t-travel-date-range small { color: var(--t-text-3); white-space: nowrap; }
+.t-travel-date-range small { margin: 0; }
+.t-travel-table-wrap { width: 100%; overflow-x: auto; }
+.t-travel-table { width: 100%; min-width: 550px; border-collapse: collapse; }
+.t-travel-table th { padding: 11px 9px; background: var(--t-canvas); color: var(--t-text-2); font-size: 11px; font-weight: 500; white-space: nowrap; }
+.t-travel-table td { padding: 10px 7px; border-bottom: 1px solid var(--t-border-weak); vertical-align: top; }
+.t-travel-table th:first-child, .t-travel-table td:first-child { padding-left: 10px; }
+.t-travel-table tr:last-child td { border-bottom: 0; }
+.t-travel-table td .errorlist { max-width: 160px; }
+.t-travel-table input, .t-travel-table select { min-width: 90px; font-size: 12px; }
+.t-travel-table td:nth-last-child(2) input { min-width: 160px; }
+.t-travel-table tr[data-deleted] { display: none; }
+.t-travel-remove { min-width: 44px; min-height: 40px; border: 0; background: transparent; color: var(--t-text-2); font-size: 11px; }
+.t-travel-remove:hover { color: var(--t-danger); }
+.t-traveler-picker { position: relative; min-width: 170px; }
+.t-traveler-search { width: 100%; font-size: 12px; }
+.t-traveler-menu { position: fixed; z-index: 1200; max-height: 220px; overflow-y: auto; border: 1px solid var(--t-border); border-radius: var(--t-radius-sm); background: var(--t-surface); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); }
+.t-traveler-option { display: block; width: 100%; padding: 9px 10px; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.t-traveler-option:hover, .t-traveler-option:focus { background: var(--t-brand-soft); }
+.t-traveler-option strong { display: block; font-size: 12px; font-weight: 500; color: var(--t-text-1); }
+.t-traveler-option small { display: block; margin-top: 2px; color: var(--t-text-3); font-size: 11px; overflow-wrap: anywhere; }
+.t-traveler-empty { padding: 10px 12px; color: var(--t-text-3); font-size: 11px; }
+/* 项目号 / 项目名称联动候选层：fixed 置顶，约显示 5 条后右侧滚动。 */
+.t-project-picker { position: relative; }
+.t-project-menu { position: fixed; z-index: 1300; max-height: 260px; overflow-y: auto; border: 1px solid var(--t-border); border-radius: var(--t-radius-sm); background: var(--t-surface); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); }
+.t-project-option { display: block; width: 100%; padding: 8px 10px; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.t-project-option:hover, .t-project-option:focus, .t-project-option.is-active { background: var(--t-brand-soft); }
+.t-project-option strong { display: block; color: var(--t-text-1); font-size: 12px; font-weight: 500; overflow-wrap: anywhere; }
+.t-project-option small { display: block; margin-top: 2px; color: var(--t-text-3); font-size: 11px; overflow-wrap: anywhere; }
+.t-project-empty { padding: 10px 12px; color: var(--t-text-3); font-size: 11px; }
+.t-travel-add { display: inline-block; min-height: 42px; margin-top: 8px; border: 0; background: transparent; color: var(--t-brand-hover); font-size: 12px; }
+.t-travel-add:hover { text-decoration: underline; }
+.t-travel-estimate { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: end; gap: 20px; margin-top: 17px; padding-top: 15px; border-top: 1px solid var(--t-border); }
+.t-travel-estimate-field label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; }
+.t-travel-estimate-field input { max-width: 100%; }
+.t-travel-estimate-field small, .t-travel-estimate-total small { display: block; margin-top: 5px; color: var(--t-text-3); font-size: 11px; line-height: 1.6; }
+.t-travel-estimate-total { text-align: right; }
+.t-travel-estimate-total span { display: block; color: var(--t-text-2); font-size: 12px; }
+.t-travel-estimate-total strong { display: block; margin: 4px 0 3px; color: var(--t-text-1); font-size: 24px; font-weight: 650; white-space: nowrap; }
+.t-travel-quiet { margin: 7px 0 0; color: var(--t-text-3); font-size: 11px; }
+/* 申请表单：内容区撑满，出差人员卡片底部与左侧导航栏底部对齐。 */
+.t-travel-application > form { display: flex; flex: 1 1 auto; flex-direction: column; }
+.t-travel-application .t-travel-card { margin-bottom: 16px; }
+.t-travel-application > form > .t-travel-card { flex: 0 0 auto; }
+.t-travel-application > form > .t-travel-card.t-fill-card { flex: 1 1 auto; margin-bottom: 0; }
+.t-travel-application .t-travel-actions { margin-top: 18px; }
+.t-travel-application .t-travel-actions--secondary { margin-top: 14px; }
+.t-travel-application .t-fill-card .t-travel-actions { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--t-border-weak); }
+.t-travel-actions--end { justify-content: flex-end; }
+.t-travel-actions > div { margin-left: auto; }
+.t-travel-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.t-travel-actions--secondary { margin-top: 14px; justify-content: flex-end; }
+.t-travel-actions--secondary form { margin: 0; }
+.t-travel-actions small { max-width: 410px; color: var(--t-text-3); font-size: 11px; }
+.t-travel-actions > div { display: flex; gap: 8px; }
+.t-travel-actions .btn { white-space: nowrap; }
+.t-travel-rail-panel { padding: 18px; border: 1px solid var(--t-border-weak); border-radius: var(--t-radius-md); background: var(--t-surface); }
+.t-travel-rail-panel h2 { margin: 0 0 16px; font-size: 14px; font-weight: 600; }
+.t-travel-rail-panel p { margin: 0 0 16px; color: var(--t-text-2); font-size: 12px; line-height: 1.7; }
+.t-travel-rail-panel p:last-child { margin-bottom: 0; }
+.t-travel-flow { margin: 0; padding-left: 22px; list-style: none; counter-reset: step; }
+.t-travel-flow li { position: relative; min-height: 56px; padding: 0 0 14px 6px; border-left: 1px solid var(--t-border); }
+.t-travel-flow li:last-child { border: 0; min-height: 0; padding-bottom: 0; }
+.t-travel-flow li::before { content: ""; position: absolute; left: -5px; top: 2px; width: 9px; height: 9px; border: 2px solid var(--t-border); border-radius: 50%; background: var(--t-surface); }
+.t-travel-flow li:first-child::before { border-color: var(--t-brand); }
+.t-travel-flow--nodes li[data-state="done"]::before { border-color: var(--t-brand); background: var(--t-brand); }
+.t-travel-flow--nodes li[data-state="done"] strong { color: var(--t-text-1); }
+.t-travel-flow--nodes li[data-state="current"]::before { border-color: var(--t-brand); background: var(--t-surface); box-shadow: 0 0 0 4px var(--t-brand-soft); }
+.t-travel-flow--nodes li[data-state="current"] strong { color: var(--t-brand); font-weight: 600; }
+.t-travel-flow--nodes li[data-state="skipped"]::before { border-style: dashed; border-color: var(--t-text-3); }
+.t-travel-flow--nodes li[data-state="skipped"] strong { color: var(--t-text-3); text-decoration: line-through; }
+.t-travel-flow--nodes li[data-state="todo"]::before { border-color: var(--t-border); }
+.t-travel-flow--nodes li[data-state="todo"] strong { color: var(--t-text-3); }
+.t-travel-flow strong, .t-travel-flow small { display: block; margin-left: 8px; }
+.t-travel-flow strong { font-size: 12px; font-weight: 500; }
+.t-travel-flow small { margin-top: 4px; color: var(--t-text-3); font-size: 11px; line-height: 1.5; }
+.t-travel-key-row { display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--t-border-weak); font-size: 12px; }
+.t-travel-key-row span { color: var(--t-text-3); }
+.t-travel-key-row strong { font-weight: 500; text-align: right; }
+.t-travel-rail-notice { margin-top: 14px; padding: 11px; border: 1px solid var(--t-border); border-radius: var(--t-radius-sm); background: var(--t-canvas); color: var(--t-text-2); font-size: 11px; line-height: 1.8; }
+.t-travel-title-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.t-travel-title-line h1 { min-width: 0; overflow-wrap: anywhere; }
+.t-travel-status-banner { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; padding: 15px 18px; border: 1px solid var(--t-border); border-radius: var(--t-radius-md); background: var(--t-brand-soft); }
+.t-travel-status-banner > span { flex: 0 0 auto; padding-top: 2px; color: var(--t-brand-hover); font-size: 11px; }
+.t-travel-status-banner strong { color: var(--t-brand-hover); font-size: 13px; }
+.t-travel-status-banner p { margin: 4px 0 0; color: var(--t-text-2); font-size: 12px; line-height: 1.7; }
+.t-travel-card h3 { margin: 22px 0 12px; font-size: 13px; font-weight: 600; }
+.t-travel-card h2 + h3 { margin-top: 0; }
+.t-travel-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.t-travel-detail-item { min-width: 0; padding: 13px 14px; border: 1px solid var(--t-border-weak); border-radius: var(--t-radius-sm); background: var(--t-canvas); }
+.t-travel-detail-item > span, .t-travel-budget-grid span { display: block; margin-bottom: 6px; color: var(--t-text-3); font-size: 11px; }
+.t-travel-detail-item > strong { display: block; font-size: 12px; font-weight: 500; line-height: 1.7; overflow-wrap: anywhere; }
+.t-travel-detail-text { color: var(--t-text-1); font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
+.t-travel-detail-text p { margin: 0 0 8px; }
+.t-travel-detail-text p:last-child { margin-bottom: 0; }
+.t-travel-itinerary-list, .t-travel-traveler-list, .t-travel-decision-list { display: grid; gap: 10px; }
+.t-travel-itinerary-list, .t-travel-traveler-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.t-travel-itinerary, .t-travel-traveler, .t-travel-decision { min-width: 0; padding: 14px; border: 1px solid var(--t-border-weak); border-radius: var(--t-radius-sm); background: var(--t-surface); }
+.t-travel-itinerary time, .t-travel-decision time { display: block; color: var(--t-text-3); font-size: 11px; }
+.t-travel-itinerary > strong { display: block; margin-top: 7px; font-size: 14px; overflow-wrap: anywhere; }
+.t-travel-itinerary p, .t-travel-traveler p, .t-travel-decision p { margin: 8px 0 0; color: var(--t-text-2); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.t-travel-card .t-travel-people-heading { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; }
+.t-travel-people-heading span { color: var(--t-text-3); font-size: 11px; font-weight: 400; }
+.t-travel-traveler > div, .t-travel-decision > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.t-travel-traveler > div { justify-content: flex-start; }
+.t-travel-traveler strong, .t-travel-decision strong { min-width: 0; font-size: 12px; overflow-wrap: anywhere; }
+.t-travel-traveler small { color: var(--t-text-3); font-size: 11px; overflow-wrap: anywhere; }
+.t-travel-decision > time { margin-top: 8px; }
+.t-travel-budget-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.t-travel-budget-grid > div { min-width: 0; padding: 14px; border-radius: var(--t-radius-sm); background: var(--t-canvas); }
+.t-travel-budget-grid strong { font-size: 15px; overflow-wrap: anywhere; }
+.t-travel-timeline { margin: 0; padding: 0; list-style: none; }
+.t-travel-timeline li { position: relative; margin-left: 5px; padding: 0 0 20px 20px; border-left: 1px solid var(--t-border); }
+.t-travel-timeline li:last-child { padding-bottom: 0; border-left-color: transparent; }
+.t-travel-timeline li::before { content: ""; position: absolute; top: 3px; left: -5px; width: 9px; height: 9px; border: 2px solid var(--t-brand); border-radius: 50%; background: var(--t-surface); }
+.t-travel-timeline time { display: block; margin-bottom: 5px; color: var(--t-text-3); font-size: 11px; }
+.t-travel-timeline strong { font-size: 12px; font-weight: 600; }
+.t-travel-timeline p { margin: 6px 0; color: var(--t-text-2); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.t-travel-timeline small { color: var(--t-text-3); font-size: 11px; }
+.t-travel-rail-actions { display: grid; gap: 9px; }
+.t-travel-rail-actions form { margin: 0; }
+.t-travel-rail-actions .btn, .t-travel-rail-actions form .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; white-space: normal; text-align: center; }
+.t-travel-rail-status { display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--t-border-weak); font-size: 12px; }
+.t-travel-rail-status span { color: var(--t-text-3); }
+.t-travel-rail-status strong { text-align: right; }
+.t-travel-check-form { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--t-border-weak); }
+.t-travel-check-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.t-travel-check-actions .btn { min-height: 44px; }
+.t-approval-tabs { display: inline-flex; gap: 2px; margin: 0 0 14px; padding: 3px; border: 1px solid var(--t-border); border-radius: 8px; background: #f8fafc; }
+.t-approval-tabs a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 16px; border-radius: 5px; color: var(--t-text-2); font-size: 13px; text-decoration: none; }
+.t-approval-tabs a:hover { color: var(--t-brand-hover); }
+.t-approval-tabs a.is-active { color: var(--t-brand-hover); background: var(--t-surface); box-shadow: 0 1px 3px rgba(30, 41, 59, .08); font-weight: 600; }
+.t-approval-tabs a span { padding: 0 7px; border-radius: 999px; background: #e8eef7; color: var(--t-text-2); font-size: 11px; line-height: 18px; }
+.t-approval-tabs a.is-active span { background: #eaf2ff; color: var(--t-brand-hover); }
+.t-approval-result { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 6px; font-size: 14px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.t-approval-result.is-pass { color: #15803d; background: #e8f8ee; }
+.t-approval-result.is-reject { color: #b42318; background: #fdeceb; }
+.t-approval-meta-line { margin: 10px 0 0; color: var(--t-text-3); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.t-travel-task-list { display: grid; gap: 12px; }
+.t-travel-task-card { min-width: 0; padding: 14px 16px; }
+.t-travel-task-card-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--t-border-weak); }
+.t-travel-task-card-head > div { min-width: 0; }
+.t-travel-task-card-head > div:first-child span { display: block; margin-bottom: 2px; color: var(--t-text-3); font-size: 12px; }
+.t-travel-task-number { display: inline-flex; align-items: center; min-height: 34px; color: var(--t-brand-hover); font-size: 15px; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.t-travel-task-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.t-travel-task-card .btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 88px; min-height: 40px; padding: 0 18px; font-size: 14px; line-height: 1.1; }
+.t-travel-task-meta { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px 12px; margin: 12px 0 0; }
+.t-travel-task-meta > div { min-width: 0; }
+.t-travel-task-meta dt { margin-bottom: 2px; color: var(--t-text-3); font-size: 13px; font-weight: 400; }
+.t-travel-task-meta dd { margin: 0; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+.t-travel-task-meta > .t-meta-time { grid-column: span 2; }
+/* ==== 单据管理（财务成本管理员 / 超级管理员） ==== */
+.t-travel-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+.t-travel-filter-field { display: flex; flex-direction: column; min-width: 150px; }
+.t-travel-filter-field .form-label { margin-bottom: 4px; color: var(--t-text-2); font-size: 12px; }
+.t-travel-filter-field .form-select { min-width: 180px; }
+.t-travel-filter-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+.t-travel-management-card { overflow: hidden; }
+.t-travel-management-scroll { overflow-x: auto; }
+.t-travel-management-table { min-width: 1080px; }
+.t-travel-management-table th { padding: 12px; border-bottom-color: var(--t-border); color: var(--t-text-3); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.t-travel-management-table td { padding: 12px; border-bottom-color: var(--t-border-weak); font-size: 13px; vertical-align: middle; overflow-wrap: anywhere; }
+.t-travel-management-table tbody tr:last-child td { border-bottom: 0; }
+.t-travel-report-list { display: grid; gap: 14px; }
+.t-travel-report-card { padding: 16px; border: 1px solid var(--t-border-weak); border-radius: var(--t-radius-sm); background: var(--t-canvas); }
+.t-travel-report-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.t-travel-report-head strong { display: block; font-size: 15px; }
+.t-travel-report-head small { display: block; margin-top: 4px; color: var(--t-text-3); font-size: 12px; }
+.t-travel-report-card h3 { margin: 16px 0 10px; font-size: 13px; }
+@media (max-width: 767px) {
+  .t-travel-filter-field { flex: 1 1 100%; }
+  .t-travel-filter-actions { width: 100%; margin-left: 0; }
+}
+@media (max-width: 767px) {
+  .t-travel-page-head { display: block; }
+  .t-travel-page-head .t-badge { margin-top: 8px; }
+  .t-travel-title-line h1 { font-size: 20px; }
+  .t-travel-status-banner { display: block; padding: 14px; }
+  .t-travel-status-banner > span { display: block; margin-bottom: 6px; padding: 0; }
+  .t-travel-grid, .t-travel-detail-grid, .t-travel-itinerary-list, .t-travel-traveler-list, .t-travel-budget-grid { grid-template-columns: minmax(0, 1fr); }
+  .t-travel-full { grid-column: auto; }
+  .t-travel-card { padding: 16px; }
+  .t-travel-type-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .t-travel-estimate { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .t-travel-estimate-total { text-align: left; }
+  .t-travel-estimate-total strong { font-size: 22px; }
+  .t-travel-actions { flex-wrap: wrap; }
+  .t-travel-actions > div { width: 100%; justify-content: flex-end; }
+  .t-travel-date-range { gap: 5px; }
+  .t-travel-date-range small { display: none; }
+  .t-travel-task-card { padding: 14px; }
+  .t-travel-task-card-head { align-items: flex-start; gap: 10px; }
+  .t-travel-task-actions { justify-content: flex-start; }
+  .t-travel-task-number { font-size: 14px; }
+  .t-travel-task-meta { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .t-travel-task-meta dd { font-size: 15px; }
+  .t-travel-task-meta > .t-meta-time { grid-column: 1 / -1; }
+  .t-travel-decision > div { align-items: flex-start; }
+}
+
+/* 出差任务审批表填写前须知弹窗：居中、圆角、底部右侧确认按钮。 */
+.t-application-intro-modal .modal-dialog { max-width: 420px; }
+.t-application-intro-modal .modal-content { border: 0; border-radius: var(--t-radius-md); box-shadow: 0 18px 48px rgba(15, 23, 42, 0.18); }
+.t-application-intro-modal .modal-body { padding: 26px 24px 10px; }
+.t-application-intro-text { margin: 0; color: var(--t-text-1); font-size: 14px; line-height: 1.85; }
+.t-application-intro-modal .modal-footer { padding: 10px 24px 22px; border: 0; }

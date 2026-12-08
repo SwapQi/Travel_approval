@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}预算管理 · 维保差旅{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'budget/budget.css' %}?v=20261203-2">{% endblock %}
+{% block content %}
+<div class="t-page-fill">
+{% include "components/page-header.html" with title="预算管理" subtitle="维护费用池预算与预警线、城市费用标准与餐补、主要城市；所有调整写入操作记录。" %}
+<section class="t-card t-switch-card" aria-labelledby="budget-switch-heading">
+  <div class="t-switch-head">
+    <div>
+      <h2 id="budget-switch-heading">预算与预警线</h2>
+      <p>通过右上角按钮切换预算与阈值、城市费用标准、主要城市与操作记录。</p>
+    </div>
+    <div class="t-segmented t-segmented-nowrap" role="tablist" aria-label="预算管理内容切换">
+      <button type="button" class="is-active" id="budget-tab-pools" role="tab" aria-selected="true" aria-controls="budget-panel-pools" data-switch-tab="pools">预算与阈值</button>
+      <button type="button" id="budget-tab-standards" role="tab" aria-selected="false" aria-controls="budget-panel-standards" data-switch-tab="standards">城市费用标准</button>
+      <button type="button" id="budget-tab-cities" role="tab" aria-selected="false" aria-controls="budget-panel-cities" data-switch-tab="cities">主要城市</button>
+      <button type="button" id="budget-tab-logs" role="tab" aria-selected="false" aria-controls="budget-panel-logs" data-switch-tab="logs">操作记录</button>
+    </div>
+  </div>
+  <div class="t-switch-body">
+    <div class="t-switch-panel is-active" id="budget-panel-pools" role="tabpanel" aria-labelledby="budget-tab-pools" data-switch-panel="pools">
+      <div class="t-admin-section-head">
+        <div class="t-admin-section-heading">
+          <span class="t-admin-section-number" aria-hidden="true">01</span>
+          <div><h2>预算与阈值</h2><p>可用额度 = 总预算 − 已报销 − 在途预占。在途预占为审批表预算（交通费 + 出差标准 + 餐补），未写完出差报告期间占用；已报销为报告填写的 EAS 差旅金额，报告全部签署闭环后由预占转为已报销。</p></div>
+        </div>
+        <span class="t-badge t-badge-info">事业部合计</span>
+      </div>
+      <div class="t-admin-current">
+        <span>事业部汇总</span>
+        <strong>可用 ¥{{ overview.total.available|floatformat:2 }}</strong>
+        <p>总预算 ¥{{ overview.total.total|floatformat:2 }} · 已报销（EAS）¥{{ overview.total.spent|floatformat:2 }} · 在途预占（审批表）¥{{ overview.total.reserved|floatformat:2 }}</p>
+      </div>
+      <div class="t-budget-pool-grid">
+        {% for pool in pools %}
+        <article class="t-budget-pool">
+          <div class="t-budget-pool-head">
+            <div><strong>{{ pool.department.name }}</strong><span>{{ pool.department.code }}</span></div>
+            <span class="t-badge {% if pool.alert == 'none' %}t-badge-ok{% elif pool.alert == 'threshold' %}t-badge-warn{% else %}t-badge-danger{% endif %}">
+              {% if pool.alert == 'none' %}正常{% elif pool.alert == 'threshold' %}低于预警线{% else %}余额为负{% endif %}
+            </span>
+          </div>
+          <div class="t-budget-pool-stats">
+            <div><span>总预算</span><strong>{{ pool.total_budget|floatformat:2 }}</strong></div>
+            <div><span>已报销（EAS）</span><strong>{{ pool.spent_amount|floatformat:2 }}</strong></div>
+            <div><span>在途预占（审批表）</span><strong>{{ pool.reserved_amount|floatformat:2 }}</strong></div>
+            <div><span>可用</span><strong>{{ pool.available|floatformat:2 }}</strong></div>
+          </div>
+          <p class="t-budget-pool-note">预警线：剩余 {{ pool.threshold_percent|floatformat:2 }}% 或 ¥{{ pool.threshold_amount|floatformat:2 }}</p>
+          <details>
+            <summary>调整预算与预警线</summary>
+            <form class="t-budget-form" method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="pool">
+              <input type="hidden" name="pool_id" value="{{ pool.pk }}">
+              <div class="t-budget-form-row">
+                <div><label for="total-{{ pool.pk }}">总预算（元）</label><input id="total-{{ pool.pk }}" name="total_budget" type="number" step="0.01" min="0" value="{{ pool.total_budget|floatformat:2 }}" required></div>
+                <div><label for="percent-{{ pool.pk }}">预警百分比</label><input id="percent-{{ pool.pk }}" name="threshold_percent" type="number" step="0.01" min="0" max="100" value="{{ pool.threshold_percent|floatformat:2 }}" required></div>
+                <div><label for="amount-{{ pool.pk }}">预警金额（元）</label><input id="amount-{{ pool.pk }}" name="threshold_amount" type="number" step="0.01" min="0" value="{{ pool.threshold_amount|floatformat:2 }}" required></div>
+              </div>
+              <div><label for="reason-{{ pool.pk }}">调整原因</label><input id="reason-{{ pool.pk }}" name="reason" maxlength="200" required></div>
+              <button class="btn btn-primary" type="submit">保存</button>
+            </form>
+          </details>
+        </article>
+        {% empty %}
+        <p class="t-admin-empty">尚无在管部门费用池。</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="t-switch-panel" id="budget-panel-standards" role="tabpanel" aria-labelledby="budget-tab-standards" data-switch-panel="standards" hidden>
+      <div class="t-admin-section-head">
+        <div class="t-admin-section-heading">
+          <span class="t-admin-section-number" aria-hidden="true">02</span>
+          <div><h2>城市费用标准</h2><p>前 15 天按日标准；16–30 天按日标准 80%；超过 30 天按长差日标准。每名出差人员每日另计餐补。</p></div>
+        </div>
+      </div>
+      <form class="t-budget-add" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="meal">
+        <div class="t-admin-field">
+          <label for="meal-daily">餐补（元/人/天）</label>
+          <input id="meal-daily" name="daily_amount" type="number" step="0.01" min="0" value="{{ meal.daily_amount|default_if_none:0|floatformat:2 }}" required>
+        </div>
+        <button class="btn btn-outline-secondary" type="submit">保存餐补</button>
+      </form>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="standards">
+        <div class="t-admin-account-table t-budget-standards-table">
+          <table class="table align-middle">
+            <thead><tr><th scope="col">级别</th><th scope="col">城市类别</th><th scope="col">日标准（元）</th><th scope="col">长差日标准（元）</th></tr></thead>
+            <tbody>
+              {% for standard in standards %}
+              <tr>
+                <td>{{ standard.get_level_display }}</td>
+                <td>{{ standard.get_city_category_display }}</td>
+                <td><label class="visually-hidden" for="daily-{{ standard.pk }}">日标准</label><input id="daily-{{ standard.pk }}" name="daily_{{ standard.pk }}" type="number" step="0.01" min="0" value="{{ standard.daily_rate|floatformat:2 }}" required></td>
+                <td><label class="visually-hidden" for="long-{{ standard.pk }}">长差日标准</label><input id="long-{{ standard.pk }}" name="long_{{ standard.pk }}" type="number" step="0.01" min="0" value="{{ standard.long_stay_rate|floatformat:2 }}" required></td>
+              </tr>
+              {% empty %}<tr><td colspan="4" class="t-admin-empty">尚无标准记录。</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <button class="btn btn-primary t-budget-standards-actions" type="submit">保存费用标准</button>
+      </form>
+    </div>
+
+    <div class="t-switch-panel" id="budget-panel-cities" role="tabpanel" aria-labelledby="budget-tab-cities" data-switch-panel="cities" hidden>
+      <div class="t-admin-section-head">
+        <div class="t-admin-section-heading">
+          <span class="t-admin-section-number" aria-hidden="true">03</span>
+          <div><h2>主要城市</h2><p>名单外城市按「其他城市」标准计算；匹配时忽略末尾「市」。</p></div>
+        </div>
+      </div>
+      <form class="t-budget-add" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="city-add">
+        <div class="t-admin-field">
+          <label for="{{ city_form.name.id_for_label }}">新增城市</label>
+          {{ city_form.name }}
+          {{ city_form.name.errors }}
+        </div>
+        <button class="btn btn-outline-secondary" type="submit">添加</button>
+      </form>
+      <ul class="t-budget-city-list">
+        {% for city in cities %}
+        <li class="t-budget-city">{{ city.name }}
+          <form method="post" onsubmit="return confirm('确认删除主要城市 {{ city.name }}？')">
+            {% csrf_token %}<input type="hidden" name="action" value="city-remove"><input type="hidden" name="city_id" value="{{ city.pk }}">
+            <button type="submit">删除</button>
+          </form>
+        </li>
+        {% empty %}<li class="t-admin-empty">尚未维护主要城市。</li>{% endfor %}
+      </ul>
+    </div>
+
+    <div class="t-switch-panel" id="budget-panel-logs" role="tabpanel" aria-labelledby="budget-tab-logs" data-switch-panel="logs" hidden>
+      <div class="t-admin-section-head">
+        <div class="t-admin-section-heading">
+          <span class="t-admin-section-number" aria-hidden="true">04</span>
+          <div><h2>操作记录</h2><p>最近 8 条预算与标准调整记录，按时间倒序。</p></div>
+        </div>
+      </div>
+      <div class="t-admin-account-table t-budget-log-table">
+        <table class="table align-middle">
+          <thead><tr><th scope="col">时间</th><th scope="col">操作人</th><th scope="col">类型</th><th scope="col">说明</th></tr></thead>
+          <tbody>
+            {% for audit in audits|slice:":8" %}
+            <tr>
+              <td>{{ audit.created_at|date:"Y-m-d H:i" }}</td>
+              <td>{% if audit.actor %}{{ audit.actor.display_name|default:audit.actor.username }}{% else %}系统{% endif %}</td>
+              <td>{{ audit.get_action_display }}</td>
+              <td><strong>{{ audit.summary }}</strong>{% if audit.detail %}<br><small class="t-budget-log-detail">{{ audit.detail }}</small>{% endif %}</td>
+            </tr>
+            {% empty %}<tr><td colspan="4" class="t-admin-empty">暂无操作记录。</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'core/switch-panels.js' %}?v=20261201-4" defer></script>
+{% endblock %}
+{% block rail %}
+<section class="t-card t-admin-rail-card">
+  <h2>费用池汇总</h2>
+  <dl class="t-admin-summary">
+    <div><dt>总预算</dt><dd>¥{{ overview.total.total|floatformat:2 }}</dd></div>
+    <div><dt>已报销（EAS）</dt><dd>¥{{ overview.total.spent|floatformat:2 }}</dd></div>
+    <div><dt>在途预占（审批表）</dt><dd>¥{{ overview.total.reserved|floatformat:2 }}</dd></div>
+    <div><dt>可用额度</dt><dd>¥{{ overview.total.available|floatformat:2 }}</dd></div>
+  </dl>
+</section>
+<section class="t-card t-admin-rail-card">
+  <h2>维护规则</h2>
+  <ul class="t-admin-rules">
+    <li>仅超级管理员、系统管理员与成本人员可进入本页。</li>
+    <li>预算与预警线调整必须填写原因并留痕。</li>
+    <li>费用标准与主要城市由同一组管理员维护。</li>
+  </ul>
+</section>
+{% endblock %}

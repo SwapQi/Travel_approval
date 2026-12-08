@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% load static %}
+
+{% block title %}{{ title }} · 差旅审批{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'travel/apply.css' %}?v=20261205-3">{% endblock %}
+
+{% block content %}
+<div class="t-page-fill">
+{% include "components/page-header.html" %}
+
+<form class="t-travel-filter" method="get" aria-label="单据筛选">
+  <div class="t-travel-filter-field">
+    <label class="form-label" for="filter-date-from">开始日期（含）</label>
+    <input class="form-control" type="date" id="filter-date-from" name="date_from" value="{{ request.GET.date_from }}">
+  </div>
+  <div class="t-travel-filter-field">
+    <label class="form-label" for="filter-date-to">结束日期（含）</label>
+    <input class="form-control" type="date" id="filter-date-to" name="date_to" value="{{ request.GET.date_to }}">
+  </div>
+  <div class="t-travel-filter-field">
+    <label class="form-label" for="filter-department">费用承担部门</label>
+    <select class="form-select" id="filter-department" name="department">
+      <option value="">全部费用承担部门</option>
+      {% for dept in departments %}
+      <option value="{{ dept.pk }}" {% if filters.department_id == dept.pk %}selected{% endif %}>{{ dept.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="t-travel-filter-field">
+    <label class="form-label" for="filter-project-name">项目名称</label>
+    <input class="form-control" type="search" id="filter-project-name" name="project_name" value="{{ filters.project_name }}" placeholder="模糊匹配">
+  </div>
+  <div class="t-travel-filter-field">
+    <label class="form-label" for="filter-project-no">项目号</label>
+    <input class="form-control" type="search" id="filter-project-no" name="project_no" value="{{ filters.project_no }}" placeholder="模糊匹配">
+  </div>
+  <div class="t-travel-filter-actions">
+    <button type="submit" class="btn btn-primary">查询</button>
+    <a class="btn btn-outline-secondary" href="{% url 'travel:management' %}">重置</a>
+    <a class="btn btn-outline-primary" href="{% url 'travel:management-export' %}{% if filters_query %}?{{ filters_query }}{% endif %}">导出 Excel</a>
+  </div>
+</form>
+
+<nav class="t-approval-tabs" aria-label="单据视图切换">
+  <a href="?{% if filters_query %}{{ filters_query }}&{% endif %}tab=requests" class="{% if tab != 'reports' %}is-active{% endif %}">出差申请审批表{% if request_count %}<span>{{ request_count }}</span>{% endif %}</a>
+  <a href="?{% if filters_query %}{{ filters_query }}&{% endif %}tab=reports" class="{% if tab == 'reports' %}is-active{% endif %}">出差报告{% if report_count %}<span>{{ report_count }}</span>{% endif %}</a>
+</nav>
+
+{% if tab == 'reports' %}
+{% if report_page.object_list %}
+<div class="t-card t-fill-card t-travel-management-card">
+  <div class="t-travel-management-scroll">
+    <table class="table align-middle mb-0 t-travel-management-table">
+      <thead>
+        <tr>
+          <th>申请单号</th>
+          <th>报告人</th>
+          <th>工号</th>
+          <th>出差人员部门</th>
+          <th>项目名称</th>
+          <th>项目号</th>
+          <th>出差起止</th>
+          <th>报告状态</th>
+          <th>提交时间</th>
+          <th>签署人</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for report in report_page %}
+        <tr>
+          <td><a href="{% url 'travel:management-detail' report.request_id %}">{{ report.request_no|default:"（草稿）" }}</a></td>
+          <td>{{ report.name }}</td>
+          <td class="t-num">{{ report.employee_code }}</td>
+          <td>{{ report.department|default:"—" }}</td>
+          <td>{{ report.project_name|default:"—" }}</td>
+          <td class="t-num">{{ report.project_no|default:"—" }}</td>
+          <td class="text-muted small">{{ report.starts_on|date:"Y-m-d" }} ~ {{ report.ends_on|date:"Y-m-d" }}</td>
+          <td><span class="t-badge">{{ report.status_label }}</span></td>
+          <td class="text-muted small">{{ report.submitted_at|date:"Y-m-d H:i"|default:"—" }}</td>
+          <td>{{ report.signed_by|default:"—" }}</td>
+          <td class="text-end"><a href="{% url 'travel:management-detail' report.request_id %}" class="btn btn-sm btn-outline-primary">查看</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+{% include "components/empty-state.html" with message="当前筛选条件下暂无出差报告" %}
+{% endif %}
+{% include "components/pagination.html" with page=report_page %}
+{% else %}
+{% if request_page.object_list %}
+<div class="t-card t-fill-card t-travel-management-card">
+  <div class="t-travel-management-scroll">
+    <table class="table align-middle mb-0 t-travel-management-table">
+      <thead>
+        <tr>
+          <th>申请单号</th>
+          <th>牵头人</th>
+          <th>费用承担部门</th>
+          <th>出差类型</th>
+          <th>项目名称</th>
+          <th>项目号</th>
+          <th>出差起止</th>
+          <th>状态</th>
+          <th>提交时间</th>
+          <th>流程审批</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in request_page %}
+        <tr>
+          <td><a href="{% url 'travel:management-detail' req.pk %}">{{ req.request_no|default:"（草稿）" }}</a></td>
+          <td>{{ req.initiator.display_name|default:req.initiator.username }}</td>
+          <td>{{ req.cost_department.name|default:"—" }}</td>
+          <td>{{ req.travel_type.name }}</td>
+          <td>{{ req.project_name|default:"—" }}</td>
+          <td class="t-num">{{ req.project_no|default:"—" }}</td>
+          <td class="text-muted small">{{ req.starts_on|date:"Y-m-d" }} ~ {{ req.ends_on|date:"Y-m-d" }}</td>
+          <td><span class="t-badge">{{ req.get_status_display }}</span></td>
+          <td class="text-muted small">{{ req.submitted_at|date:"Y-m-d H:i"|default:"—" }}</td>
+          <td class="text-muted small">费用审核 {{ req.costapproval_set.all|length }} 条 · 派差审批 {{ req.approval_logs.all|length }} 条 · 查验 {{ req.check_tasks.all|length }} 条</td>
+          <td class="text-end"><a href="{% url 'travel:management-detail' req.pk %}" class="btn btn-sm btn-outline-primary">查看</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+{% include "components/empty-state.html" with message="当前筛选条件下暂无出差申请审批表" %}
+{% endif %}
+{% include "components/pagination.html" with page=request_page %}
+{% endif %}
+</div>
+{% endblock %}

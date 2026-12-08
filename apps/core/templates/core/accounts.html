@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}账号与角色 · 维保差旅{% endblock %}
+{% block content %}
+<div class="t-page-fill">
+{% include "components/page-header.html" with title="账号与角色" subtitle="查看真实账号、部门归属和启用状态，账号及角色修改由超级管理员在管理后台完成。" %}
+<nav class="t-admin-tabs" aria-label="后台管理功能">
+  {% for tab in admin_tabs %}<a {% if tab.name == admin_tab_active %}class="active" aria-current="page"{% endif %} href="{% url tab.url %}">{{ tab.label }}</a>{% endfor %}
+</nav>
+<section class="t-card t-admin-panel">
+  <div class="t-admin-section-head">
+    <div class="t-admin-section-heading">
+      <span class="t-admin-section-number" aria-hidden="true">01</span>
+      <div><h2>账号目录</h2><p>按工号排序，共 {{ page.paginator.count }} 个账号。</p></div>
+    </div>
+    <span class="t-badge t-badge-info">只读视图</span>
+  </div>
+  <div class="t-admin-account-table">
+    <table class="table align-middle">
+      <thead><tr><th scope="col">工号</th><th scope="col">姓名</th><th scope="col">二级组织</th><th scope="col">部门</th><th scope="col">状态</th></tr></thead>
+      <tbody>
+        {% for person in page %}
+        <tr>
+          <td class="t-admin-account-code">{{ person.username }}</td>
+          <td><strong>{{ person.display_name|default:person.username }}</strong></td>
+          <td>{{ person.second_org }}</td>
+          <td>{{ person.department__name|default:"待维护" }}</td>
+          <td><span class="t-badge {% if person.is_active %}t-badge-ok{% else %}t-badge-neutral{% endif %}">{% if person.is_active %}有效{% else %}停用{% endif %}</span></td>
+        </tr>
+        {% empty %}<tr><td colspan="5" class="t-admin-empty">没有账号记录。</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="t-admin-account-list">
+    {% for person in page %}
+    <article class="t-admin-account-card">
+      <div class="t-admin-account-card-head">
+        <div><strong>{{ person.display_name|default:person.username }}</strong><span>{{ person.username }}</span></div>
+        <span class="t-badge {% if person.is_active %}t-badge-ok{% else %}t-badge-neutral{% endif %}">{% if person.is_active %}有效{% else %}停用{% endif %}</span>
+      </div>
+      <dl><dt>二级组织</dt><dd>{{ person.second_org|default:"—" }}</dd><dt>所属部门</dt><dd>{{ person.department__name|default:"待维护" }}</dd></dl>
+    </article>
+    {% empty %}<p class="t-admin-empty">没有账号记录。</p>{% endfor %}
+  </div>
+</section>
+{% include "components/pagination.html" %}
+</div>
+{% endblock %}
+{% block rail %}
+<section class="t-card t-admin-rail-card">
+  <h2>管理概览</h2>
+  <dl class="t-admin-summary">
+    <div><dt>账号总数</dt><dd>{{ page.paginator.count }}</dd></div>
+    <div><dt>当前页</dt><dd>{{ page.number }} / {{ page.paginator.num_pages }}</dd></div>
+    <div><dt>数据范围</dt><dd>全部账号</dd></div>
+  </dl>
+</section>
+<section class="t-card t-admin-rail-card">
+  <h2>维护边界</h2>
+  <ul class="t-admin-rules">
+    <li>本页不提供新增、停用或角色调整操作。</li>
+    <li>部门未关联时显示“待维护”，不使用演示信息补齐。</li>
+    <li>账号及角色由超级管理员在管理后台维护。</li>
+  </ul>
+</section>
+{% endblock %}

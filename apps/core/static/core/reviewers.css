@@ -1,0 +1,25 @@
+/* 审批人配置：出差类型与费用承担部门两张名单卡片，添加人员复用搜索候选浮层。 */
+.t-reviewer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.t-reviewer-card { display: flex; flex-direction: column; gap: 14px; padding: 16px; border: 1px solid var(--t-border); border-radius: var(--t-radius-sm); background: var(--t-surface); }
+.t-reviewer-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.t-reviewer-card-head h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+.t-reviewer-card-head p { margin: 0; color: var(--t-text-2); font-size: 12px; }
+.t-reviewer-people { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.t-reviewer-person { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border: 1px solid var(--t-border-weak); border-radius: var(--t-radius-sm); background: var(--t-canvas); }
+.t-reviewer-person-info { min-width: 0; }
+.t-reviewer-person-info strong { display: block; font-size: 13px; font-weight: 600; }
+.t-reviewer-person-info span { display: block; margin-top: 2px; color: var(--t-text-3); font-size: 11px; overflow-wrap: anywhere; }
+.t-reviewer-remove { min-height: 32px; padding: 0 10px; border: 1px solid var(--t-border); border-radius: 6px; background: var(--t-surface); color: var(--t-text-2); font-size: 12px; cursor: pointer; }
+.t-reviewer-remove:hover { border-color: var(--t-danger); color: var(--t-danger); }
+.t-reviewer-empty { padding: 10px 12px; border: 1px dashed var(--t-border); border-radius: var(--t-radius-sm); color: var(--t-text-3); font-size: 12px; text-align: center; }
+.t-reviewer-picker { position: relative; }
+.t-core-main .t-reviewer-search { min-height: 40px; font-size: 13px; }
+.t-reviewer-menu { position: fixed; z-index: 1300; max-height: 240px; overflow-y: auto; border: 1px solid var(--t-border); border-radius: var(--t-radius-sm); background: var(--t-surface); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); }
+.t-reviewer-option { display: block; width: 100%; padding: 9px 10px; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.t-reviewer-option:hover, .t-reviewer-option:focus { background: var(--t-brand-soft); }
+.t-reviewer-option strong { display: block; color: var(--t-text-1); font-size: 12px; font-weight: 500; }
+.t-reviewer-option small { display: block; margin-top: 2px; color: var(--t-text-3); font-size: 11px; overflow-wrap: anywhere; }
+.t-reviewer-menu-empty { padding: 10px 12px; color: var(--t-text-3); font-size: 11px; }
+@media (max-width: 991.98px) {
+  .t-reviewer-grid { grid-template-columns: 1fr; }
+}

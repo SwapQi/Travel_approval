@@ -1,0 +1,121 @@
+flowchart TD
+  subgraph P0["0. 余额与阈值配置（经营管理部 · 郑玮 / 管理人员）"]
+    adjust[余额调整：每年年初 / 人工补充预算后手动调整]
+    alertCfg[(预警阈值配置：比例 / 金额<br/>由管理人员在软件中设置)]
+    bal[(余额主数据：按费用承担部门分池)]
+    std[(费用标准数据：项目部成本人员提供)]
+  end
+  subgraph P1["① 入口判定、人员筛选与差前申报（本应用）"]
+    s([填写表单])
+    g1{费用承担部门属维保事业部二级部门?<br/>新口径下恒为是，保留为范围校验点}
+    o[范围外 / 排除人员 / 非因公事由：直接填写 EAS<br/>本应用不管控]
+    filter[人员筛选：仅填维保事业部人员<br/>部门经理及以上领导不填此应用]
+    a[填写《出差任务审批书》<br/>出差牵头人部门 / 联系人 / 工号 / 电话 / 出差类型（5 类，单字段）/ 出差行程计划（时间、出差城市、任务内容）/ 出差人员基本情况（姓名、工号、任务分工）/ 项目名称 / 项目号 / 费用承担部门（按类型联动带出，只读锁定）]
+    m[修改《出差任务审批书》]
+    n[生成唯一编号]
+    est[自动计算预估费用<br/>人数 x 出差城市费用标准]
+    deduct[按费用承担部门定位余额池<br/>扣减预估费用 / 写回可用值]
+    warn{扣后余额为负?}
+    alert[负余额预警：提醒出差牵头人 + 成本人员<br/>不阻断流程]
+    warnThreshold{低于配置的预警阈值?}
+    alertAdvance[提前预警：提醒出差牵头人 + 成本人员<br/>不阻断流程]
+  end
+  subgraph P2["② 类型派生双路由与差前自动 / 人工审批"]
+    r{按出差类型分配费用信息查验员（5 类）}
+    verify[费用信息查验：核对填报信息与费用标准适用<br/>发现有误仅提醒牵头人 + 成本人员，不阻断、不退回]
+    c[系统自动通过成本审核<br/>不产生审批决定 / 不签署意见]
+    sameLeader{费用承担部门领导集合 与 牵头人所属部门领导集合<br/>存在交集?}
+    autoP[跳过派差审批：交集非空<br/>无审批意见 / 流程日志留痕]
+    p{费用承担部门领导集合内任一人<br/>派差审批通过? 交集为空时人工审}
+    dispatch[按出差人员清单派发报告待办<br/>以工号为主键生成 N 个子任务<br/>差前派发，差后激活]
+  end
+  subgraph P3["③ EAS 差前与出差执行"]
+    ea[出差人员填写 EAS 出差申请单<br/>唯一编号人工填入「出差事由」]
+    lk[本应用按编号自动关联已填报的出差信息]
+    au[EAS 差前审批<br/>审人能不能去 / 花多少钱]
+    t[执行出差任务 / 结束出差]
+    rb[EAS 出差报销单及报销审批]
+  end
+  subgraph P4["④ 差后汇报：按人展开 + 逐份审批 + AND-join"]
+    rp[每名出差人员独立填写本人《出差报告》<br/>N 份并行，字段待定]
+    sg[费用承担部门领导集合内任一人逐份评价并签署意见<br/>每份可不同人 / 人工 / 不自动化 / 出差效果评估]
+    join{全部 N 份报告审批完成? AND-join}
+  end
+  subgraph P5["⑤ 单据闭环"]
+    f([本应用流程结束 / 单据闭环])
+  end
+  subgraph P6["⑥ 月度 EAS 导出：分口径统计 + 余额批量回冲"]
+    exp[每月从 EAS 导出<br/>按出差报销单提交日期筛选]
+    st1[当月各部门差旅费支出]
+    st2[各出差类型（5 类）当月差旅费支出]
+    match[以 EAS 报销单为基准反查本应用单据是否齐全<br/>按工号 / 按人统计]
+    st3[填报完整性：未填审批书 / 未填报告人数<br/>总数 + 分部门]
+    keymatch{按唯一编号逐笔匹配成功?}
+    recon[按月批量：用实际报销金额替换预估扣减<br/>差额回冲余额]
+    fuzzy[一级兜底：项目号（主）+ 项目名称（校验）+ 工号 + 出差起止时间<br/>项目号为空时降级为工号 + 起止时间]
+    fuzzyHit{命中唯一单据?}
+    deptSum[二级兜底：按费用承担部门 +<br/>报销单提交月份汇总回冲]
+  end
+
+  s --> g1
+  g1 -- 否：费用承担部门不符（恒真分支，保留） --> o
+  g1 -- 是 --> filter
+  s -- 非因公事由：探亲差旅等 --> o
+  filter -->|纳入本应用的人员| a
+  filter -->|排除人员：非维保 / 部门经理及以上| o
+  adjust -->|手动调整各池余额| bal
+  alertCfg -->|配置值| warnThreshold
+  bal -->|按费用承担部门取池| deduct
+  a --> n
+  a --> est
+  std -. 提供标准 .-> est
+  est -->|预估费用| deduct
+  deduct --> warn
+  warn -- 是：余额为负 --> alert
+  warn -- 否 --> warnThreshold
+  warnThreshold -- 是：低于阈值 --> alertAdvance
+  warnThreshold -- 否 --> r
+  alert -- 不阻断，继续 --> r
+  alertAdvance -- 不阻断，继续 --> r
+  n --> r
+  r --> verify
+  verify --> c
+  c --> sameLeader
+  sameLeader -- 是：交集非空 --> autoP
+  autoP --> dispatch
+  sameLeader -- 否：交集为空 --> p
+  p -- 否 --> m
+  m --> a
+  p -- 是 --> dispatch
+  dispatch --> ea
+  ea --> lk
+  lk --> au
+  au --> t
+  t --> rb
+  rb --> rp
+  rp -->|N 份并行，逐份送审| sg
+  sg -->|每份完成计入，全部完成才继续| join
+  join -->|是| f
+  rb -->|按月汇总| exp
+  exp -->|按月批量实际报销金额| keymatch
+  keymatch -- 是：逐笔匹配成功 --> recon
+  keymatch -- 否：编号错填 / 漏填 --> fuzzy
+  fuzzy --> fuzzyHit
+  fuzzyHit -- 是：命中唯一单据 --> recon
+  fuzzyHit -- 否：命中多条或零条 --> deptSum
+  recon -->|差额回冲| bal
+  deptSum -->|汇总回冲| bal
+  f -. 本应用单据数据 .-> match
+  exp --> st1
+  exp --> st2
+  exp --> match
+  match --> st3
+
+  classDef ext fill:#EEF3FA,stroke:#7A9CC6,color:#1A1816;
+  classDef auto fill:#FFF6E5,stroke:#D9A441,color:#1A1816;
+  classDef warn fill:#FDECEC,stroke:#C96A6A,color:#1A1816;
+  classDef owner fill:#F0EBFA,stroke:#8A76B8,color:#1A1816;
+  class ea,au,t,rb,exp ext;
+  class n,est,lk,deduct,dispatch,join,bal,keymatch,recon,fuzzy,fuzzyHit,deptSum,match,c,verify,sameLeader,autoP auto;
+  class alert,alertAdvance warn;
+  class adjust,alertCfg,std owner;

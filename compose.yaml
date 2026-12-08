@@ -1,0 +1,44 @@
+services:
+  web:
+    build: .
+    env_file: .env
+    environment:
+      PGHOST: db
+    expose: ["8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - staticfiles:/app/staticfiles
+    restart: unless-stopped
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${PGDATABASE:?请设置数据库名}
+      POSTGRES_USER: ${PGUSER:?请设置数据库账号}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?请设置数据库密码}
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?请设置 HTTPS 域名}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - staticfiles:/srv/static:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web]
+    restart: unless-stopped
+volumes:
+  postgres:
+  staticfiles:
+  caddy_data:
+  caddy_config:

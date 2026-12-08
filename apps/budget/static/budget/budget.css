@@ -1,0 +1,32 @@
+/* 预算管理后台：仅引用设计令牌，不写死色值。 */
+.t-budget-pool-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.t-budget-pool { padding: 14px; border: 1px solid var(--t-border); border-radius: var(--t-radius-sm); background: var(--t-surface); }
+.t-budget-pool-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.t-budget-pool-head strong { display: block; font-size: 15px; }
+.t-budget-pool-head span:not(.t-badge) { display: block; margin-top: 4px; color: var(--t-text-2); font-size: 12px; }
+.t-budget-pool-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 16px; margin: 12px 0; }
+.t-budget-pool-stats div { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 5px; border-bottom: 1px solid var(--t-border-weak); }
+.t-budget-pool-stats span { color: var(--t-text-2); font-size: 12px; }
+.t-budget-pool-stats strong { font-variant-numeric: tabular-nums; }
+.t-budget-pool-note { margin: 0 0 10px; color: var(--t-text-2); font-size: 12px; }
+.t-budget-pool details > summary { color: var(--t-brand-hover); font-size: 12px; cursor: pointer; }
+.t-budget-pool details[open] > summary { margin-bottom: 10px; }
+.t-budget-form { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--t-border-weak); }
+.t-budget-form-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.t-budget-form label { margin: 0; color: var(--t-text-2); font-size: 12px; }
+.t-budget-form .btn { min-height: 36px; }
+.t-budget-city-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.t-budget-city { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--t-border); border-radius: 999px; font-size: 12px; }
+.t-budget-city form { margin: 0; }
+.t-budget-city button { min-height: 0; padding: 0; border: 0; background: none; color: var(--t-danger); font-size: 12px; cursor: pointer; }
+.t-budget-add { display: flex; align-items: flex-end; gap: 10px; max-width: 460px; }
+.t-budget-add .t-admin-field { flex: 1 1 200px; margin-bottom: 0; }
+.t-budget-standards-table input { min-height: 34px; }
+.t-budget-standards-table td,
+.t-budget-log-table td { padding: 9px 12px; }
+.t-budget-standards-actions { margin-top: 12px; }
+.t-budget-log-detail { color: var(--t-text-2); }
+@media (max-width: 767.98px) {
+  .t-budget-form-row { grid-template-columns: 1fr; }
+  .t-budget-add { flex-direction: column; align-items: stretch; }
+}

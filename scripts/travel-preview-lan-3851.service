@@ -1,0 +1,14 @@
+[Unit]
+Description=Travel approval LAN preview proxy on 192.168.100.40:3851
+After=travel-preview-3851.service
+Requires=travel-preview-3851.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/caddy run --config /home/ta/travel-approval-code/scripts/preview-lan.Caddyfile --adapter caddyfile
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

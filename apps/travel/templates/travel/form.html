@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load core_tags %}
+
+{% block title %}{{ title }} · 差旅审批{% endblock %}
+
+{% block content %}
+{% include "components/page-header.html" %}
+
+<div class="t-card mb-3">
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <h2 class="mb-3">基本信息</h2>
+    <div class="row g-3">
+      <div class="col-12 col-md-6">
+        <label for="{{ form.contact_name.id_for_label }}">牵头人 <span class="text-danger">*</span></label>
+        {{ form.contact_name }}
+        {% if form.contact_name.errors %}<div class="errorlist">{{ form.contact_name.errors }}</div>{% endif %}
+      </div>
+      <div class="col-12 col-md-6">
+        <label for="{{ form.contact_phone.id_for_label }}">牵头人电话 <span class="text-danger">*</span></label>
+        {{ form.contact_phone }}
+        {{ form.contact_phone.errors }}
+      </div>
+      <div class="col-12 col-md-6">
+        <label for="{{ form.travel_type.id_for_label }}">出差类型 <span class="text-danger">*</span></label>
+        {{ form.travel_type }}
+        <small class="text-muted" id="cost-dept-hint">费用承担部门将按类型自动带出</small>
+        {% if form.travel_type.errors %}<div class="errorlist">{{ form.travel_type.errors }}</div>{% endif %}
+      </div>
+      <div class="col-12 col-md-3">
+        <label for="{{ form.starts_on.id_for_label }}">预计往返 <span class="text-danger">*</span></label>
+        {{ form.starts_on }}
+      </div>
+      <div class="col-12 col-md-3">
+        <label for="{{ form.ends_on.id_for_label }}">结束日期 <span class="text-danger">*</span></label>
+        {{ form.ends_on }}
+      </div>
+      <div class="col-12 col-md-6">
+        <label for="{{ form.project_name.id_for_label }}">项目名称 <span class="text-danger">*</span></label>
+        {{ form.project_name }}
+        {{ form.project_name.errors }}
+      </div>
+      <div class="col-12 col-md-6">
+        <label for="{{ form.project_no.id_for_label }}">项目号 <span class="text-danger">*</span></label>
+        {{ form.project_no }}
+        {{ form.project_no.errors }}
+      </div>
+      <div class="col-12">
+        <label for="{{ form.task_source.id_for_label }}">任务来源 <span class="text-danger">*</span></label>
+        {{ form.task_source }}
+        {{ form.task_source.errors }}
+      </div>
+      <div class="col-12">
+        <label for="{{ form.objectives.id_for_label }}">工作任务与目标 <span class="text-danger">*</span></label>
+        {{ form.objectives }}
+        {{ form.objectives.errors }}
+      </div>
+    </div>
+
+    <hr class="my-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="mb-0">出差行程</h2>
+      <span class="text-muted small">在单据详情页添加/编辑行程</span>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="mb-0">出差人员</h2>
+      <span class="text-muted small">在单据详情页添加/编辑人员</span>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+      <button type="submit" class="btn btn-primary">{{ request.resolver_match.url_name == 'create'|yesno:'创建草稿,保存修改' }}</button>
+      {% if request.resolver_match.url_name == 'mine' %}
+      <a href="{% url 'travel:mine' %}" class="btn btn-outline-secondary">取消</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

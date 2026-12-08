@@ -1,0 +1,13 @@
+{$APP_DOMAIN} {
+    # 文本资源压缩，降低 HTML/CSS/JS 传输体积。
+    encode zstd gzip
+    handle_path /static/* {
+        root * /srv/static
+        # 静态资源通过模板中的 ?v= 版本号刷新，允许浏览器缓存 30 天。
+        header Cache-Control "public, max-age=2592000"
+        file_server
+    }
+    handle {
+        reverse_proxy web:8000
+    }
+}

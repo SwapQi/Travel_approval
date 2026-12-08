@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}操作日志 · 维保差旅{% endblock %}
+{% block content %}
+<div class="t-page-fill">
+{% include "components/page-header.html" with title="操作日志" subtitle="员工数据与权限相关操作全量留痕：操作人、操作时间、修改前后数据对比。" %}
+<nav class="t-admin-tabs" aria-label="后台管理功能">
+  {% for tab in admin_tabs %}<a {% if tab.name == admin_tab_active %}class="active" aria-current="page"{% endif %} href="{% url tab.url %}">{{ tab.label }}</a>{% endfor %}
+</nav>
+<section class="t-card t-admin-panel">
+  <div class="t-admin-section-head">
+    <div class="t-admin-section-heading">
+      <span class="t-admin-section-number" aria-hidden="true">01</span>
+      <div><h2>日志列表</h2><p>共 {{ page.paginator.count }} 条记录，按时间倒序。</p></div>
+    </div>
+    <span class="t-badge t-badge-info">只读</span>
+  </div>
+  <div class="t-admin-account-table">
+    <table class="table align-middle">
+      <thead><tr>
+        <th scope="col">操作时间</th><th scope="col">操作人</th><th scope="col">操作</th>
+        <th scope="col">对象</th><th scope="col">变更明细</th>
+      </tr></thead>
+      <tbody>
+        {% for log in page %}
+        <tr>
+          <td>{{ log.created_at|date:"Y-m-d H:i" }}</td>
+          <td><strong>{{ log.actor.display_name|default:log.actor.username }}</strong></td>
+          <td>{{ log.action_label }}</td>
+          <td class="t-admin-account-code">{{ log.target|default:"—" }}</td>
+          <td>
+            {% if log.changes %}
+            <ul class="t-audit-changes">
+              {% for change in log.changes %}
+              <li>{{ change.label }}：{{ change.old|default:"（空）" }} → {{ change.new|default:"（空）" }}</li>
+              {% endfor %}
+            </ul>
+            {% elif log.action == "core.employee.import" %}
+            导入 {{ log.detail.total }} 行：新增 {{ log.detail.created }}，更新 {{ log.detail.updated }}，跳过 {{ log.detail.skipped|length }}。
+            {% else %}
+            —
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}<tr><td colspan="5" class="t-admin-empty">暂无操作日志。</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="t-admin-account-list">
+    {% for log in page %}
+    <article class="t-admin-account-card">
+      <div class="t-admin-account-card-head">
+        <div><strong>{{ log.action_label }}</strong><span>{{ log.created_at|date:"Y-m-d H:i" }} · {{ log.actor.display_name|default:log.actor.username }}</span></div>
+      </div>
+      <dl><dt>对象</dt><dd>{{ log.target|default:"—" }}</dd></dl>
+      {% if log.changes %}
+      <ul class="t-audit-changes">
+        {% for change in log.changes %}
+        <li>{{ change.label }}：{{ change.old|default:"（空）" }} → {{ change.new|default:"（空）" }}</li>
+        {% endfor %}
+      </ul>
+      {% elif log.action == "core.employee.import" %}
+      导入 {{ log.detail.total }} 行：新增 {{ log.detail.created }}，更新 {{ log.detail.updated }}，跳过 {{ log.detail.skipped|length }}。
+      {% endif %}
+    </article>
+    {% empty %}<p class="t-admin-empty">暂无操作日志。</p>{% endfor %}
+  </div>
+</section>
+{% include "components/pagination.html" %}
+</div>
+{% endblock %}
+{% block rail %}
+<section class="t-card t-admin-rail-card">
+  <h2>留痕范围</h2>
+  <ul class="t-admin-rules">
+    <li>员工新增、编辑、删除、批量导入。</li>
+    <li>出差级别调整（含修改前后级别对比）。</li>
+    <li>费用审核流程切换等后台配置变更。</li>
+  </ul>
+</section>
+{% endblock %}

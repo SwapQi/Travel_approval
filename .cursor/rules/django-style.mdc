@@ -1,0 +1,14 @@
+---
+description: Django 编码约定（视图、模型、模板、跨模块）
+globs: **/*.py
+alwaysApply: false
+---
+
+- 业务逻辑放 `services.py`，读取放 `selectors.py`；视图只做参数校验、权限校验和调用，不在视图或模板里写业务规则。
+- 跨 app 只能 `from apps.<其他app>.api import ...`，不得 import 对方的 models / services / views / selectors。
+- 模型字段：金额用 `DecimalField`，时间用带时区的 `DateTimeField`，枚举用 `TextChoices`。
+- 列表页避免 N+1：用 `select_related` / `prefetch_related`。
+- 每个视图先检查登录和 section 权限，默认拒绝；不要只靠前端隐藏按钮。
+- 表单输入一律经 Django Form 校验，不拼接 SQL。
+- 模板放各自 app 的 `templates/<app>/`，不要往别的 app 的模板目录里写文件。
+- 不新增依赖，不改已有迁移文件。

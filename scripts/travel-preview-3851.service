@@ -1,0 +1,15 @@
+[Unit]
+Description=Travel approval development preview on localhost:3851
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/ta/travel-approval-code
+ExecStart=/usr/bin/bash /home/ta/travel-approval-code/scripts/preview_3851.sh serve
+Restart=on-failure
+RestartSec=2
+KillMode=control-group
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

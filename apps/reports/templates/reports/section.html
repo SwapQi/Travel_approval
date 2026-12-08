@@ -1,0 +1,9 @@
+{% if report_own %}
+<section class="t-card"><h2>本人报告</h2>{% for report in report_own %}<p><a href="{% url 'reports:detail' report.id %}">{{ report.status_label }}</a></p>{% endfor %}</section>
+{% endif %}
+{% if report_status %}
+<section class="t-card"><h2>报告完成状态</h2>{% for report in report_status %}<p>{{ report.employee_code }} · {{ report.status_label }}</p>{% endfor %}</section>
+{% endif %}
+{% if report_content %}
+<section class="t-card"><h2>出差报告</h2>{% for report in report_content %}<p><a href="{% url 'reports:detail' report.id %}">{{ report.name }} · {{ report.status_label }}</a></p>{% endfor %}</section>
+{% endif %}

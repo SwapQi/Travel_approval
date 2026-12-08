@@ -1,0 +1,118 @@
+/* 设计令牌：对齐《业务系统组件、布局与美术风格规范》。
+   只由 A 修改；B、C 只引用变量，不写死色值。 */
+:root {
+  /* 画布与品牌 */
+  --t-canvas: #f5f7fa;
+  --t-brand-dark: #1e3a5f;
+  --t-brand: #2563eb;
+  --t-brand-hover: #1d4ed8;
+  --t-brand-soft: #eff6ff;
+
+  /* 文字与边框 */
+  --t-text-1: #1f2937;
+  --t-text-2: #4b5563;
+  --t-text-3: #6b7280;
+  --t-text-4: #9ca3af;
+  --t-border: #e5e7eb;
+  --t-border-weak: #f3f4f6;
+
+  /* 状态色（前景 / 背景） */
+  --t-ok: #059669;      --t-ok-bg: #ecfdf5;
+  --t-warn: #d97706;    --t-warn-bg: #fffbeb;
+  --t-danger: #dc2626;  --t-danger-bg: #fef2f2;
+  --t-info: #2563eb;    --t-info-bg: #eff6ff;
+  --t-neutral: #6b7280; --t-neutral-bg: #f3f4f6;
+
+  /* 图表色板（按系列顺序使用） */
+  --t-chart-1: #3b82f6;
+  --t-chart-2: #10b981;
+  --t-chart-3: #f59e0b;
+  --t-chart-4: #8b5cf6;
+  --t-chart-5: #06b6d4;
+  --t-chart-6: #ef4444;
+
+  /* 圆角、间距、阴影 */
+  --t-radius-sm: 8px;
+  --t-radius-md: 12px;
+  --t-radius-lg: 16px;
+  --t-page-pad: 24px;
+  --t-card-pad: 16px;
+  --t-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.05);
+
+  --t-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* 覆盖 Bootstrap 变量 */
+  --bs-primary: var(--t-brand);
+  --bs-primary-rgb: 37, 99, 235;
+  --bs-link-color: var(--t-brand);
+  --bs-link-hover-color: var(--t-brand-hover);
+  --bs-body-bg: var(--t-canvas);
+  --bs-body-color: var(--t-text-1);
+  --bs-border-color: var(--t-border);
+  --bs-font-sans-serif: var(--t-font);
+  --bs-body-font-size: 0.875rem;
+  --bs-border-radius: var(--t-radius-sm);
+  --bs-border-radius-lg: var(--t-radius-md);
+}
+
+/* Bootstrap 的按钮颜色写在 .btn-primary 里，需单独覆盖 */
+.btn-primary {
+  --bs-btn-bg: var(--t-brand);
+  --bs-btn-border-color: var(--t-brand);
+  --bs-btn-hover-bg: var(--t-brand-hover);
+  --bs-btn-hover-border-color: var(--t-brand-hover);
+  --bs-btn-active-bg: var(--t-brand-hover);
+  --bs-btn-active-border-color: var(--t-brand-hover);
+  --bs-btn-disabled-bg: var(--t-brand);
+  --bs-btn-disabled-border-color: var(--t-brand);
+}
+
+/* 顶栏 */
+.t-topbar {
+  height: 72px;
+  color: #fff;
+  background: linear-gradient(to right, var(--t-brand-dark), var(--t-brand));
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* 卡片 */
+.t-card {
+  background: #fff;
+  border: 1px solid var(--t-border-weak);
+  border-radius: var(--t-radius-md);
+  padding: var(--t-card-pad);
+  box-shadow: var(--t-shadow-card);
+}
+
+/* 状态徽标 */
+.t-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.t-badge-ok      { color: var(--t-ok);      background: var(--t-ok-bg); }
+.t-badge-warn    { color: var(--t-warn);    background: var(--t-warn-bg); }
+.t-badge-danger  { color: var(--t-danger);  background: var(--t-danger-bg); }
+.t-badge-info    { color: var(--t-info);    background: var(--t-info-bg); }
+.t-badge-neutral { color: var(--t-neutral); background: var(--t-neutral-bg); }
+
+/* 数字列：右对齐 + 等宽数字 */
+.t-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 键盘焦点 */
+:focus-visible { outline: 2px solid var(--t-brand); outline-offset: 2px; }
+
+/* 手机：顶栏变矮；输入框 16px 避免 iOS 聚焦时自动放大 */
+@media (max-width: 767.98px) {
+  .t-topbar { height: 56px; }
+  :root { --t-page-pad: 12px; }
+  .form-control, .form-select { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

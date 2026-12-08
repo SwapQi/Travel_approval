@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}费用审核流程配置 · 维保差旅{% endblock %}
+{% block content %}
+<div class="t-page-fill">
+{% include "components/page-header.html" with title="费用审核流程配置" subtitle="仅超级管理员可操作，切换会创建新版本并记录审计日志。" %}
+<nav class="t-admin-tabs" aria-label="后台管理功能">
+  {% for tab in admin_tabs %}<a {% if tab.name == admin_tab_active %}class="active" aria-current="page"{% endif %} href="{% url tab.url %}">{{ tab.label }}</a>{% endfor %}
+</nav>
+<section class="t-card t-admin-panel">
+  <div class="t-admin-section-head">
+    <div class="t-admin-section-heading">
+      <span class="t-admin-section-number" aria-hidden="true">01</span>
+      <div><h2>当前流程</h2><p>正在使用的费用审核流程版本。</p></div>
+    </div>
+    {% if current == "未配置" %}<span class="t-badge t-badge-neutral">未配置</span>{% else %}<span class="t-badge t-badge-info">已启用</span>{% endif %}
+  </div>
+  <div class="t-admin-current">
+    <span>当前版本</span>
+    <strong>{{ current }}</strong>
+    <p>单据首次提交时固定流程版本，历史版本不可修改。</p>
+  </div>
+</section>
+<section class="t-card t-admin-panel">
+  <div class="t-admin-section-head">
+    <div class="t-admin-section-heading">
+      <span class="t-admin-section-number" aria-hidden="true">02</span>
+      <div><h2>切换流程</h2><p>新配置只影响之后首次提交的单据。</p></div>
+    </div>
+  </div>
+  <form class="t-admin-workflow-form" method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="t-admin-field">
+      {{ form.mode.label_tag }}
+      {{ form.mode }}
+      {{ form.mode.errors }}
+      <p>切换不会改变在途及驳回重提单据的流程版本。</p>
+    </div>
+    <button class="btn btn-primary" type="submit">保存流程配置</button>
+  </form>
+</section>
+</div>
+{% endblock %}
+{% block rail %}
+<section class="t-card t-admin-rail-card">
+  <h2>版本规则</h2>
+  <ul class="t-admin-rules">
+    <li>首次提交固定单据的流程版本。</li>
+    <li>在途及驳回重提单据继续沿用原版本。</li>
+    <li>保存后创建新版本，不覆盖历史配置。</li>
+  </ul>
+</section>
+<section class="t-card t-admin-rail-card">
+  <h2>操作提示</h2>
+  <p class="t-admin-rail-note">请先确认后续新提交单据需要使用的费用审核方式。每次有效切换都会写入审计日志。</p>
+</section>
+{% endblock %}

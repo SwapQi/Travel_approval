@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}出差级别 · 维保差旅{% endblock %}
+{% block content %}
+<div class="t-page-fill">
+{% include "components/page-header.html" with title="出差级别" subtitle="财务预算管理员维护员工出差级别，仅允许 A、B、C 三档。" %}
+<nav class="t-admin-tabs" aria-label="后台管理功能">
+  {% for tab in admin_tabs %}<a {% if tab.name == admin_tab_active %}class="active" aria-current="page"{% endif %} href="{% url tab.url %}">{{ tab.label }}</a>{% endfor %}
+</nav>
+<section class="t-card t-admin-panel">
+  <div class="t-admin-section-head">
+    <div class="t-admin-section-heading">
+      <span class="t-admin-section-number" aria-hidden="true">01</span>
+      <div><h2>员工出差级别</h2><p>共 {{ page.paginator.count }} 名员工。</p></div>
+    </div>
+  </div>
+  <form class="t-admin-search" method="get" action="{% url 'core:travel-levels' %}" role="search">
+    <label class="visually-hidden" for="q">搜索</label>
+    <input id="q" name="q" type="search" value="{{ keyword }}" placeholder="工号精确搜索或姓名模糊搜索" maxlength="100">
+    <button class="btn btn-outline-primary" type="submit">搜索</button>
+    {% if keyword %}<a href="{% url 'core:travel-levels' %}">清除</a>{% endif %}
+  </form>
+  <div class="t-admin-account-table">
+    <table class="table align-middle">
+      <thead><tr>
+        <th scope="col">工号</th><th scope="col">姓名</th><th scope="col">部门</th>
+        <th scope="col">当前级别</th><th scope="col">调整为</th><th scope="col">操作</th>
+      </tr></thead>
+      <tbody>
+        {% for person in page %}
+        <tr>
+          <td class="t-admin-account-code">{{ person.username }}</td>
+          <td><strong>{{ person.display_name|default:person.username }}</strong></td>
+          <td>{{ person.department.name|default:"待维护" }}</td>
+          <td>{{ person.get_travel_level_display }}</td>
+          <td colspan="2">
+            <form class="t-level-form" method="post" action="{% url 'core:travel-level-save' person.pk %}">
+              {% csrf_token %}
+              <label class="visually-hidden" for="level-{{ person.pk }}">出差级别</label>
+              <select id="level-{{ person.pk }}" name="travel_level" class="form-select form-select-sm" aria-label="出差级别">
+                {% for value, label in level_choices %}
+                <option value="{{ value }}" {% if value == person.travel_level %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn btn-sm btn-primary" type="submit">保存</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}<tr><td colspan="6" class="t-admin-empty">没有员工记录。</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="t-admin-account-list">
+    {% for person in page %}
+    <article class="t-admin-account-card">
+      <div class="t-admin-account-card-head">
+        <div><strong>{{ person.display_name|default:person.username }}</strong><span>{{ person.username }}</span></div>
+        <span class="t-badge t-badge-info">{{ person.get_travel_level_display }}</span>
+      </div>
+      <dl><dt>所属部门</dt><dd>{{ person.department.name|default:"待维护" }}</dd></dl>
+      <form class="t-level-form" method="post" action="{% url 'core:travel-level-save' person.pk %}">
+        {% csrf_token %}
+        <label class="visually-hidden" for="level-card-{{ person.pk }}">出差级别</label>
+        <select id="level-card-{{ person.pk }}" name="travel_level" class="form-select form-select-sm" aria-label="出差级别">
+          {% for value, label in level_choices %}
+          <option value="{{ value }}" {% if value == person.travel_level %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-sm btn-primary" type="submit">保存</button>
+      </form>
+    </article>
+    {% empty %}<p class="t-admin-empty">没有员工记录。</p>{% endfor %}
+  </div>
+</section>
+{% include "components/pagination.html" %}
+</div>
+{% endblock %}
+{% block rail %}
+<section class="t-card t-admin-rail-card">
+  <h2>级别规则</h2>
+  <ul class="t-admin-rules">
+    <li>出差级别只有 A、B、C 三档，用于费用标准管控。</li>
+    <li>每次调整都会记录修改前后的级别并写入操作日志。</li>
+    <li>员工账号本身的维护仅超级管理员可操作。</li>
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{
+    admin off
+}
+
+http://:3851 {
+    bind 192.168.100.40
+    # 允许来源：内网网关、本机、经 WireGuard 网关（192.168.2.130）转发的客户端网段，
+    # 以及 WireGuard 隧道地址段（网关做 DNAT 且保留源地址时，客户端源地址是 10.20.0.x）。
+    @preview_host remote_ip 192.168.100.1/32 192.168.100.40/32 192.168.2.0/24 10.20.0.0/24
+    handle @preview_host {
+        reverse_proxy 127.0.0.1:3851
+    }
+    respond "Preview access restricted" 403
+}

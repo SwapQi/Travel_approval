@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+{% load core_tags %}
+{% load static %}
+
+{% block title %}{{ req.request_no|default:"草稿" }} · 差旅审批{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'travel/apply.css' %}">{% endblock %}
+
+{% block content %}
+<nav class="t-travel-breadcrumb" aria-label="面包屑"><a href="{% url 'core:home' %}">工作空间</a><span>›</span><a href="{% url 'travel:mine' %}">出差申请</a><span>›</span><span>单据详情</span></nav>
+<div class="t-travel-page-head">
+  <div>
+    <div class="t-travel-title-line">
+      <h1>{% if req.request_no %}{{ req.request_no }}{% else %}草稿{% endif %}</h1>
+      {% if req.status == 'DRAFT' %}<span class="t-badge t-badge-neutral">草稿</span>
+      {% elif req.status == 'PENDING_COST_APPROVAL' %}<span class="t-badge t-badge-info">待费用审批</span>
+      {% elif req.status == 'PENDING_APPROVAL' %}<span class="t-badge t-badge-warn">待派差审批</span>
+      {% elif req.status == 'REVISION' %}<span class="t-badge t-badge-danger">已驳回待修改</span>
+      {% elif req.status == 'APPROVED' %}<span class="t-badge t-badge-ok">差前已通过</span>
+      {% elif req.status == 'REPORTING' %}<span class="t-badge t-badge-info">报告中</span>
+      {% elif req.status == 'CLOSED' %}<span class="t-badge t-badge-ok">已闭环</span>
+      {% elif req.status == 'CHANGING' %}<span class="t-badge t-badge-warn">变更申请中</span>
+      {% elif req.status == 'CANCELLED' %}<span class="t-badge t-badge-neutral">已取消出差</span>
+      {% endif %}
+    </div>
+    <p>{{ req.travel_type.name }} · {{ req.initiator_department.name }}</p>
+  </div>
+</div>
+
+<div class="t-travel-status-banner">
+  <span>当前环节</span>
+  <div>
+    <strong>{{ req.get_status_display }}</strong>
+    {% if req.status == 'DRAFT' %}<p>申请尚未提交，可由牵头人继续编辑。</p>
+    {% elif req.status == 'PENDING_COST_APPROVAL' %}<p>费用审核员正在核对申请，审核意见将保留在本单。</p>
+    {% elif req.status == 'PENDING_APPROVAL' %}<p>费用环节已处理，等待费用承担部门领导审批派差。</p>
+    {% elif req.status == 'REVISION' %}<p>申请已退回牵头人，请根据审批意见修改后重新提交。</p>
+    {% elif req.status == 'APPROVED' %}<p>差前审批已完成，出差报告可以填写。</p>
+    {% elif req.status == 'REPORTING' %}<p>出差人员正在提交报告，全部报告签署后任务闭环。</p>
+    {% elif req.status == 'CLOSED' %}<p>全部出差报告已签署，本单已完成闭环。</p>
+    {% elif req.status == 'CHANGING' %}<p>变更申请编辑中，整单已冻结；提交后按费用是否增加决定是否重新审批。</p>
+    {% elif req.status == 'CANCELLED' %}<p>本单已由牵头人取消出差，全部报告作废。</p>
+    {% endif %}
+  </div>
+</div>
+
+{# FORM section #}
+{% if Section.FORM in sections %}
+<section class="t-card t-travel-card" aria-labelledby="request-form-heading">
+  <h2 id="request-form-heading"><span class="t-travel-section-number">01</span>申请信息</h2>
+  <div class="t-travel-detail-grid">
+    <div class="t-travel-detail-item"><span>牵头人</span><strong>{{ req.initiator.display_name|default:req.initiator.username }}</strong></div>
+    <div class="t-travel-detail-item"><span>联系人</span><strong>{{ req.contact_name }}{% if req.contact_phone %} · {{ req.contact_phone }}{% endif %}</strong></div>
+    <div class="t-travel-detail-item"><span>出差类型</span><strong>{{ req.travel_type.name }}</strong></div>
+    <div class="t-travel-detail-item"><span>费用承担部门</span><strong>{{ req.cost_department.name }}</strong></div>
+    <div class="t-travel-detail-item"><span>预计出发日期</span><strong>{{ req.starts_on|date:"Y/m/d" }}</strong></div>
+    <div class="t-travel-detail-item"><span>预计返回日期</span><strong>{{ req.ends_on|date:"Y/m/d" }}</strong></div>
+    {% if req.project_name %}<div class="t-travel-detail-item t-travel-full"><span>项目名称</span><strong>{{ req.project_name }}{% if req.project_no %}（{{ req.project_no }}）{% endif %}</strong></div>{% endif %}
+    {% if req.task_source %}<div class="t-travel-detail-item t-travel-full"><span>任务来源</span><strong>{{ req.task_source }}</strong></div>{% endif %}
+    {% if req.objectives %}<div class="t-travel-detail-item t-travel-full"><span>工作任务与目标</span><div class="t-travel-detail-text">{{ req.objectives|linebreaks }}</div></div>{% endif %}
+    {% if req.plan %}<div class="t-travel-detail-item t-travel-full"><span>主要行程与计划</span><div class="t-travel-detail-text">{{ req.plan|linebreaks }}</div></div>{% endif %}
+  </div>
+</section>
+
+<section class="t-card t-travel-card" aria-labelledby="request-route-heading">
+  <h2 id="request-route-heading"><span class="t-travel-section-number">02</span>出差行程与人员</h2>
+  <h3>出差行程</h3>
+  {% if req.itineraries.all %}
+  <div class="t-travel-itinerary-list">
+    {% for it in req.itineraries.all %}
+    <article class="t-travel-itinerary">
+      <time>{{ it.starts_on|date:"Y/m/d" }} — {{ it.ends_on|date:"Y/m/d" }}</time>
+      <strong>{{ it.city }}</strong>
+      <p>{{ it.task|default:"未填写单项行程任务"|linebreaksbr }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="t-travel-quiet">暂未填写出差行程。</p>{% endif %}
+
+  <h3 class="t-travel-people-heading">出差人员 <span>{{ current_travelers|length }} 人</span></h3>
+  {% if current_travelers %}
+  <div class="t-travel-traveler-list">
+    {% for t in current_travelers %}
+    <article class="t-travel-traveler">
+      <div><strong>{{ t.name }}</strong><small>{{ t.employee_code }}</small></div>
+      <p>{{ t.assignment|default:"未填写分工"|linebreaksbr }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="t-travel-quiet">暂未填写出差人员。</p>{% endif %}
+</section>
+{% endif %}
+
+{# BUDGET_FULL section #}
+{% if Section.BUDGET_FULL in sections and budget_full %}
+<section class="t-card t-travel-card" aria-labelledby="budget-full-heading">
+  <h2 id="budget-full-heading">费用与预算</h2>
+  <div class="t-travel-budget-grid">
+    <div><span>本单预估</span><strong class="t-num">¥{{ budget_full.estimate }}</strong></div>
+    <div><span>交通费（单人）</span><strong class="t-num">¥{{ budget_full.traffic_fee }}</strong></div>
+    <div><span>出差人数</span><strong>{{ budget_full.people }} 人</strong></div>
+    {% if budget_full.reserved_estimate %}<div><span>已预占</span><strong class="t-num">¥{{ budget_full.reserved_estimate }}</strong></div>{% endif %}
+    {% if budget_full.pool %}
+    <div><span>部门可用余额</span><strong class="t-num">¥{{ budget_full.pool.available }}</strong></div>
+    <div><span>预警阈值</span><strong class="t-num">¥{{ budget_full.pool.threshold_amount }} / {{ budget_full.pool.threshold_percent }}%</strong></div>
+    <div><span>预警级别</span>
+      {% if budget_full.pool.alert == 'negative' %}<span class="t-badge t-badge-danger">余额为负</span>
+      {% elif budget_full.pool.alert == 'threshold' %}<span class="t-badge t-badge-warn">低于预警线</span>
+      {% else %}<span class="t-badge t-badge-ok">正常</span>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{# BUDGET_BRIEF section #}
+{% if Section.BUDGET_BRIEF in sections and budget_brief %}
+<section class="t-card t-travel-card" aria-labelledby="budget-brief-heading">
+  <h2 id="budget-brief-heading">费用基本情况</h2>
+  <div class="t-travel-budget-grid">
+    <div><span>本单预估</span><strong class="t-num">¥{{ budget_brief.estimate }}</strong></div>
+    <div><span>交通费（单人）</span><strong class="t-num">¥{{ budget_brief.traffic_fee }}</strong></div>
+    <div><span>出差人数</span><strong>{{ budget_brief.people }} 人</strong></div>
+    {% if budget_brief.cities %}<div class="t-travel-full"><span>出差城市</span><strong>{{ budget_brief.cities|join:"、" }}</strong></div>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{# CHECK_RESULT section #}
+{% if Section.CHECK_RESULT in sections %}
+<section class="t-card t-travel-card" aria-labelledby="check-result-heading">
+  <h2 id="check-result-heading"><span class="t-travel-section-number">03</span>查验与审批结果</h2>
+  <h3>费用查验</h3>
+  {% if req.check_tasks.all %}
+  <div class="t-travel-decision-list">
+    {% for task in req.check_tasks.all %}
+    <article class="t-travel-decision">
+      <div><strong>{{ task.checker.display_name|default:task.checker.username }}</strong>
+      {% if task.status == 'PENDING' %}<span class="t-badge t-badge-warn">待查验</span>
+      {% elif task.status == 'DONE' %}<span class="t-badge t-badge-ok">已查验</span>
+      {% else %}<span class="t-badge t-badge-neutral">已忽略</span>{% endif %}</div>
+      {% if task.note %}<p>{{ task.note|linebreaksbr }}</p>{% endif %}
+      {% if check_form_enabled and can_check and task.checker_id == user.pk and task.status == 'PENDING' %}
+      <form class="t-travel-check-form" method="post" action="{% url 'travel:check-done' task.pk %}">
+        {% csrf_token %}
+        <label for="check-note-{{ task.pk }}">查验备注</label>
+        <textarea id="check-note-{{ task.pk }}" name="note" class="form-control" rows="3" maxlength="5000"></textarea>
+        <div class="t-travel-check-actions">
+          <button type="submit" class="btn btn-primary" name="action" value="confirm">确认无误</button>
+          <button type="submit" class="btn btn-outline-danger" name="action" value="flag">标记有误</button>
+        </div>
+      </form>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="t-travel-quiet">暂无需查验。</p>{% endif %}
+
+  {% if can_cost_approve %}
+  <div class="t-travel-decision">
+    <p>本单已进入费用审核：请使用下方按钮推进流程，查验不会推进审批。</p>
+    <div class="t-travel-check-actions">
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#costApproveModal">费用审核同意</button>
+      <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#costRejectModal">费用审核驳回</button>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if req.costapproval_set.all %}
+  <h3>费用审核决定</h3>
+  <div class="t-travel-decision-list">
+    {% for decision in req.costapproval_set.all %}
+    <article class="t-travel-decision">
+      <div><strong>第 {{ decision.revision }} 次提交 · {{ decision.actor.display_name|default:decision.actor.username }}</strong>
+      {% if decision.approved %}<span class="t-badge t-badge-ok">同意</span>{% else %}<span class="t-badge t-badge-danger">驳回</span>{% endif %}</div>
+      {% if decision.comment %}<p>{{ decision.comment|linebreaksbr }}</p>{% endif %}
+      <time>{{ decision.created_at|date:"Y-m-d H:i" }}</time>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if req.approval_logs.all %}
+  <h3>派差审批意见</h3>
+  <div class="t-travel-decision-list">
+    {% for log in req.approval_logs.all %}
+    <article class="t-travel-decision">
+      <div><strong>{{ log.actor.display_name|default:log.actor.username }}</strong>
+      {% if log.approved %}<span class="t-badge t-badge-ok">通过</span>{% else %}<span class="t-badge t-badge-danger">驳回</span>{% endif %}</div>
+      {% if log.comment %}<p>{{ log.comment|linebreaksbr }}</p>{% endif %}
+      <time>{{ log.created_at|date:"Y-m-d H:i" }}</time>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+{# ALERT_NOTICE section #}
+{% if Section.ALERT_NOTICE in sections %}
+<section class="t-card t-travel-card"><h2>提醒</h2><p class="t-travel-quiet">暂无提醒。</p></section>
+{% endif %}
+
+{# TIMELINE section #}
+{% if Section.TIMELINE in sections %}
+<section class="t-card t-travel-card" aria-labelledby="timeline-heading">
+  <h2 id="timeline-heading"><span class="t-travel-section-number">04</span>流程记录</h2>
+  {% if req.logs.all %}
+  <ol class="t-travel-timeline">
+    {% for log in req.logs.all %}
+    <li>
+      <time>{{ log.created_at|date:"Y-m-d H:i" }}</time>
+      <div><strong>{% if log.to_status %}{{ log.get_to_status_display }}{% else %}费用审核评论{% endif %}</strong>
+      {% if log.reason %}<p>{{ log.reason|linebreaksbr }}</p>{% endif %}
+      {% if log.actor %}<small>{{ log.actor.display_name|default:log.actor.username }}</small>{% endif %}</div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}<p class="t-travel-quiet">尚无流程记录。</p>{% endif %}
+</section>
+{% endif %}
+
+{# Reports section — include reports' section template #}
+{% include "reports/section.html" %}
+
+{# Cost approval modals #}
+{% if can_cost_approve %}
+<div class="modal fade" id="costCommentModal" tabindex="-1" aria-labelledby="cost-comment-title" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <form method="post" action="{% url 'travel:cost-comment' req.pk %}">{% csrf_token %}
+      <div class="modal-header"><h5 class="modal-title" id="cost-comment-title">添加费用审核评论</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button></div>
+      <div class="modal-body"><label for="cost-comment">评论内容 <span class="text-danger">*</span></label><textarea name="comment" class="form-control" id="cost-comment" rows="3" maxlength="5000" required></textarea></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button><button type="submit" class="btn btn-primary">保存评论</button></div>
+    </form>
+  </div></div>
+</div>
+<div class="modal fade" id="costApproveModal" tabindex="-1" aria-labelledby="cost-approve-title" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <form method="post" action="{% url 'travel:cost-approve' req.pk %}">{% csrf_token %}
+      <div class="modal-header"><h5 class="modal-title" id="cost-approve-title">费用审核同意</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button></div>
+      <div class="modal-body"><label for="cost-approve-comment">评论（可选）</label><textarea name="comment" class="form-control" id="cost-approve-comment" rows="3" maxlength="5000"></textarea></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button><button type="submit" class="btn btn-primary">确认同意</button></div>
+    </form>
+  </div></div>
+</div>
+<div class="modal fade" id="costRejectModal" tabindex="-1" aria-labelledby="cost-reject-title" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <form method="post" action="{% url 'travel:cost-reject' req.pk %}">{% csrf_token %}
+      <div class="modal-header"><h5 class="modal-title" id="cost-reject-title">费用审核驳回</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button></div>
+      <div class="modal-body"><label for="cost-reject-reason">驳回理由 <span class="text-danger">*</span></label><textarea name="reason" class="form-control" id="cost-reject-reason" rows="3" maxlength="5000" required></textarea></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button><button type="submit" class="btn btn-danger">确认驳回</button></div>
+    </form>
+  </div></div>
+</div>
+{% endif %}
+
+{% if can_approve %}
+<div class="modal fade" id="approveModal" tabindex="-1" aria-labelledby="approve-title" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <form method="post" action="{% url 'travel:approve-action' req.pk %}">{% csrf_token %}
+      <div class="modal-header"><h5 class="modal-title" id="approve-title">派差审批通过</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button></div>
+      <div class="modal-body"><label for="approve-comment">审批意见（可选）</label><textarea name="comment" class="form-control" id="approve-comment" rows="3" maxlength="5000"></textarea></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button><button type="submit" class="btn btn-primary">确认通过</button></div>
+    </form>
+  </div></div>
+</div>
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="reject-title" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <form method="post" action="{% url 'travel:reject' req.pk %}">{% csrf_token %}
+      <div class="modal-header"><h5 class="modal-title" id="reject-title">派差审批驳回</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button></div>
+      <div class="modal-body"><label for="reject-reason">驳回原因 <span class="text-danger">*</span></label><textarea name="reason" class="form-control" id="reject-reason" rows="3" maxlength="5000" required></textarea></div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button><button type="submit" class="btn btn-danger">确认驳回</button></div>
+    </form>
+  </div></div>
+</div>
+{% endif %}
+
+{% if can_cancel %}
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancel-title" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <form method="post" action="{% url 'travel:cancel' req.pk %}">{% csrf_token %}
+      <div class="modal-header"><h5 class="modal-title" id="cancel-title">取消出差</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button></div>
+      <div class="modal-body">
+        <p class="t-travel-quiet">取消后本单进入终态，全部出差报告作废，预算预占释放；此操作不可撤销。</p>
+        <label for="cancel-reason">取消原因 <span class="text-danger">*</span></label>
+        <textarea name="reason" class="form-control" id="cancel-reason" rows="3" maxlength="5000" required></textarea>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">返回</button><button type="submit" class="btn btn-danger">确认取消出差</button></div>
+    </form>
+  </div></div>
+</div>
+{% endif %}
+
+{% if can_change %}
+<div class="modal fade" id="changeModal" tabindex="-1" aria-labelledby="change-title" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <form method="post" action="{% url 'travel:change' req.pk %}">{% csrf_token %}
+      <div class="modal-header"><h5 class="modal-title" id="change-title">发起变更申请</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button></div>
+      <div class="modal-body">
+        <p class="t-travel-quiet">进入变更编辑后整单冻结，修改完提交时按预估费用是否增加决定是否重新审批。</p>
+        <label for="change-reason">变更说明（选填）</label>
+        <textarea name="reason" class="form-control" id="change-reason" rows="3" maxlength="5000"></textarea>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button><button type="submit" class="btn btn-primary">进入变更编辑</button></div>
+    </form>
+  </div></div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block rail %}
+{% if can_submit or can_withdraw or can_cost_approve or can_approve or can_cancel or can_change or can_continue_change %}
+<section class="t-travel-rail-panel t-travel-operation-panel">
+  <h2>审批操作</h2>
+  {% if frozen %}
+  <p class="t-travel-rail-notice">变更申请编辑中，整单已冻结：暂不能提交、审批、签署报告或取消出差；可继续填写变更并提交，或撤回整单。</p>
+  {% else %}
+  <p>所有操作均记录到当前单据，刷新前请确认处理意见。</p>
+  {% endif %}
+  <div class="t-travel-rail-actions">
+    {% if can_submit %}<a class="btn btn-primary" href="{% url 'travel:edit' req.pk %}">编辑申请并提交</a>{% endif %}
+    {% if can_continue_change %}<a class="btn btn-primary" href="{% url 'travel:change-edit' req.pk %}">继续填写变更</a>{% endif %}
+    {% if can_cost_approve %}
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#costApproveModal">费用审核同意</button>
+    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#costRejectModal">费用审核驳回</button>
+    <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#costCommentModal">添加评论</button>
+    {% endif %}
+    {% if can_approve %}
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#approveModal">派差审批通过</button>
+    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">派差审批驳回</button>
+    {% endif %}
+    {% if can_change %}
+    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#changeModal">申请变更</button>
+    {% endif %}
+    {% if can_withdraw %}
+    <form method="post" action="{% url 'travel:withdraw' req.pk %}">{% csrf_token %}<button type="submit" class="btn btn-outline-secondary" onclick="return confirm('撤回将取消整单，如需出差需重新填写申请，确认撤回？')">撤回申请</button></form>
+    {% endif %}
+    {% if can_cancel %}
+    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelModal">取消出差</button>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+<section class="t-travel-rail-panel">
+  <h2>审批路径</h2>
+  <ol class="t-travel-flow t-travel-flow--nodes">
+    {% for node in approval_path %}
+    <li data-state="{{ node.state }}">
+      <strong>{{ node.label }}</strong>
+      {% if node.note %}<small>{{ node.note }}</small>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  <div class="t-travel-rail-status"><span>单据状态</span><strong>{{ req.get_status_display }}</strong></div>
+  <div class="t-travel-key-row"><span>提交时间</span><strong>{{ req.submitted_at|date:"Y-m-d H:i"|default:"尚未提交" }}</strong></div>
+  <div class="t-travel-key-row"><span>提交次数</span><strong>{{ req.revision }}</strong></div>
+  {% if req.workflow_version %}<div class="t-travel-key-row"><span>流程版本</span><strong>{{ req.workflow_version }}</strong></div>{% endif %}
+  <div class="t-travel-rail-notice">费用审核与派差审批按本单实际流程执行；领导集合交集非空时，系统自动跳过派差审批且不会生成人工审批意见。</div>
+</section>
+{% if show_budget_preview %}
+<section class="t-travel-rail-panel">
+  <h2>费用概览</h2>
+  <div class="t-travel-key-row"><span>费用归属</span><strong>{{ req.cost_department.name }}</strong></div>
+  {% if budget_full and budget_full.pool %}
+  <div class="t-travel-key-row"><span>部门可用余额</span><strong class="t-num">¥{{ budget_full.pool.available }}</strong></div>
+  <div class="t-travel-key-row"><span>本单预估</span><strong class="t-num">¥{{ budget_full.estimate }}</strong></div>
+  <div class="t-travel-rail-notice">部门可用余额已扣减已报销与在途预占；本单最终通过后按审批表预估计入在途预占，报告全部签署闭环后按 EAS 差旅金额转为已报销。</div>
+  {% elif budget_brief %}
+  <div class="t-travel-key-row"><span>本单预估</span><strong class="t-num">¥{{ budget_brief.estimate }}</strong></div>
+  <div class="t-travel-rail-notice">预估按城市标准、分段天数与每日餐补计算，含交通费 × 人数；最终审批通过后才计入部门在途预占。</div>
+  {% else %}
+  <div class="t-travel-key-row"><span>本单预估</span><strong class="t-num">¥{{ self_estimate }}</strong></div>
+  <div class="t-travel-rail-notice">预估按城市标准、分段天数与每日餐补计算，含交通费 × 人数；最终审批通过后才计入部门在途预占。</div>
+  {% endif %}
+</section>
+{% endif %}
+<section class="t-travel-rail-panel">
+  <h2>报告闭环</h2>
+  <p>差前最终通过后，每名出差人员填写本人报告。费用承担部门领导逐份签署，全部签署完成后本单闭环。</p>
+</section>
+{% endblock %}

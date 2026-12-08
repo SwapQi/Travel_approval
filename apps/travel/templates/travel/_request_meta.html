@@ -1,0 +1,7 @@
+<dl class="t-travel-task-meta">
+  <div><dt>牵头人</dt><dd>{{ req.initiator.display_name|default:req.initiator.username }}</dd></div>
+  <div><dt>出差项目名称</dt><dd>{{ req.project_name|default:"—" }}</dd></div>
+  <div><dt>项目号</dt><dd>{{ req.project_no|default:"—" }}</dd></div>
+  <div><dt>出差城市</dt><dd>{% for itinerary in req.itineraries.all %}{{ itinerary.city }}{% if not forloop.last %}、{% endif %}{% empty %}—{% endfor %}</dd></div>
+  <div class="t-meta-time"><dt>出差时间范围</dt><dd>{{ req.starts_on|date:"Y-m-d" }} — {{ req.ends_on|date:"Y-m-d" }}</dd></div>
+</dl>

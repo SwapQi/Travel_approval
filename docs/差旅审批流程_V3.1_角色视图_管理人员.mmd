@@ -1,0 +1,74 @@
+flowchart TD
+  subgraph M0["⓪ 预算与基础数据配置｜经营管理部 / 项目部成本人员"]
+    adjust[余额调整：每年年初 / 人工补充预算后手动调整]
+    alertCfg[(预警阈值配置：比例 / 金额<br/>由管理人员在软件中设置)]
+    bal[(余额主数据：按费用承担部门分池)]
+    std[(费用标准数据：项目部成本人员提供)]
+  end
+  subgraph M1["① 预估费用计算、余额扣减与两级预警｜系统 / 管理人员"]
+    est[自动计算预估费用<br/>人数 x 出差城市费用标准]
+    deduct[按费用承担部门定位余额池<br/>扣减预估费用 / 写回可用值]
+    warn{扣后余额为负?}
+    alert[负余额预警：提醒出差牵头人 + 成本人员<br/>不阻断流程]
+    warnThreshold{低于配置的预警阈值?}
+    alertAdvance[提前预警：提醒出差牵头人 + 成本人员<br/>不阻断流程]
+  end
+  subgraph M2["② 月度 EAS 导出与分口径统计｜管理人员"]
+    exp[每月从 EAS 导出<br/>按出差报销单提交日期筛选]
+    st1[当月各部门差旅费支出]
+    st2[各出差类型（5 类）当月差旅费支出]
+    match[以 EAS 报销单为基准反查本应用单据是否齐全<br/>按工号 / 按人统计]
+    st3[填报完整性：未填审批书 / 未填报告人数<br/>总数 + 分部门]
+  end
+  subgraph M3["③ 月度余额批量回冲｜管理人员"]
+    keymatch{按唯一编号逐笔匹配成功?}
+    recon[按月批量：用实际报销金额替换预估扣减<br/>差额回冲余额]
+    fuzzy[一级兜底：项目号（主）+ 项目名称（校验）+ 工号 + 出差起止时间<br/>项目号为空时降级为工号 + 起止时间]
+    fuzzyHit{命中唯一单据?}
+    deptSum[二级兜底：按费用承担部门 +<br/>报销单提交月份汇总回冲]
+  end
+  subgraph EX["跨视图接口｜与另一角色视图衔接"]
+    x1["接口 1｜审批书提交 → 预估与余额校验｜跨视图交接点"]
+    x2["接口 2｜预算校验完成 → 进入审单｜跨视图交接点"]
+    x3["接口 3｜EAS 报销单 → 月度导出｜跨视图交接点"]
+    x4["接口 4｜单据闭环数据 → 填报完整性反查｜跨视图交接点"]
+  end
+
+  adjust -->|手动调整各池余额| bal
+  alertCfg -->|配置值| warnThreshold
+  bal -->|按费用承担部门取池| deduct
+  x1 -->|来自普通员工视图 / 触发预估| est
+  std -. 提供标准 .-> est
+  est -->|预估费用| deduct
+  deduct --> warn
+  warn -- 是：余额为负 --> alert
+  warn -- 否 --> warnThreshold
+  warnThreshold -- 是：低于阈值 --> alertAdvance
+  warnThreshold -->|否：未触发提前预警 / 见普通员工视图| x2
+  alert -->|不阻断，继续 / 见普通员工视图| x2
+  alertAdvance -->|不阻断，继续 / 见普通员工视图| x2
+  x3 -->|来自普通员工视图 / EAS 报销单| exp
+  exp -->|按月批量实际报销金额| keymatch
+  keymatch -- 是：逐笔匹配成功 --> recon
+  keymatch -- 否：编号错填 / 漏填 --> fuzzy
+  fuzzy --> fuzzyHit
+  fuzzyHit -- 是：命中唯一单据 --> recon
+  fuzzyHit -- 否：命中多条或零条 --> deptSum
+  recon -->|差额回冲| bal
+  deptSum -->|汇总回冲| bal
+  x4 -->|数据引用：来自普通员工视图 / 单据闭环数据| match
+  exp --> st1
+  exp --> st2
+  exp --> match
+  match --> st3
+
+  classDef owner fill:#F0EBFA,stroke:#8A76B8,color:#1A1816;
+  classDef warn fill:#FDECEC,stroke:#C96A6A,color:#1A1816;
+  classDef auto fill:#FFF6E5,stroke:#D9A441,color:#1A1816;
+  classDef stat fill:#EAF1FB,stroke:#5A83BF,color:#1A1816;
+  classDef xface fill:#E6F4F1,stroke:#3E9C8B,color:#1A1816,stroke-dasharray:4;
+  class adjust,alertCfg,bal,std owner;
+  class alert,alertAdvance warn;
+  class est,deduct,warn,warnThreshold,keymatch,recon,fuzzy,fuzzyHit,deptSum auto;
+  class exp,st1,st2,st3,match stat;
+  class x1,x2,x3,x4 xface;
