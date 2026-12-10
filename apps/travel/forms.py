@@ -5,8 +5,6 @@ from django.utils.html import format_html
 
 from apps.core.api import Itinerary, Traveler, TravelRequest, User, traveler_label
 
-from .models import ProjectReference
-
 # 申请表单中出差类型的展示名：主名一行，括号说明换行显示；未列出的类型沿用库中名称。
 TRAVEL_TYPE_LABELS = {
     "MAINT_SERVICE": ("维保项目", "（维保服务差旅）"),
@@ -220,22 +218,3 @@ class RejectForm(forms.Form):
     reason = forms.CharField(
         label="驳回原因", widget=forms.Textarea(attrs={"rows": 3}), required=True
     )
-
-
-class ProjectReferenceForm(forms.ModelForm):
-    """项目管理：维护项目号与项目名称对照，项目号全局唯一。"""
-
-    class Meta:
-        model = ProjectReference
-        fields = ["project_no", "project_name"]
-        error_messages = {"project_no": {"unique": "该项目号已存在。"}}
-        widgets = {
-            "project_no": forms.TextInput(attrs={"class": "form-control", "maxlength": 40}),
-            "project_name": forms.TextInput(attrs={"class": "form-control", "maxlength": 200}),
-        }
-
-    def clean_project_no(self):
-        return self.cleaned_data["project_no"].strip()
-
-    def clean_project_name(self):
-        return self.cleaned_data["project_name"].strip()

@@ -42,24 +42,51 @@ def test_projects_page_lists_all_references(client, staff):
 
 
 @pytest.mark.django_db
-def test_projects_add_and_reject_duplicate(client, staff):
+def test_projects_bulk_add(client, staff):
     client.force_login(staff.outsider)
     response = client.post(
         reverse("travel:projects"),
-        {"action": "add", "project_no": "TEST-NEW", "project_name": "新项目"},
+        {
+            "action": "add",
+            "project_no": ["TEST-N1", "TEST-N2"],
+            "project_name": ["批量项目一", "批量项目二"],
+        },
     )
     assert response.status_code == 302
-    project = ProjectReference.objects.get(project_no="TEST-NEW")
-    assert project.project_name == "新项目"
+    assert ProjectReference.objects.get(project_no="TEST-N1").project_name == "批量项目一"
+    assert ProjectReference.objects.get(project_no="TEST-N2").project_name == "批量项目二"
 
+
+@pytest.mark.django_db
+def test_projects_reject_duplicate_in_database(client, staff):
+    ProjectReference.objects.create(project_no="TEST-NEW", project_name="新项目")
+    client.force_login(staff.outsider)
     response = client.post(
         reverse("travel:projects"),
-        {"action": "add", "project_no": "TEST-NEW", "project_name": "重复项目"},
+        {"action": "add", "project_no": ["TEST-NEW"], "project_name": ["重复项目"]},
     )
     assert response.status_code == 200
-    assert "该项目号已存在" in response.content.decode()
+    html = response.content.decode()
+    assert "已存在" in html
+    assert "data-project-open-modal" in html
     assert ProjectReference.objects.filter(project_no="TEST-NEW").count() == 1
     assert ProjectReference.objects.get(project_no="TEST-NEW").project_name == "新项目"
+
+
+@pytest.mark.django_db
+def test_projects_reject_duplicate_within_batch(client, staff):
+    client.force_login(staff.outsider)
+    response = client.post(
+        reverse("travel:projects"),
+        {
+            "action": "add",
+            "project_no": ["TEST-SAME", "test-same"],
+            "project_name": ["同名项目一", "同名项目二"],
+        },
+    )
+    assert response.status_code == 200
+    assert "已存在" in response.content.decode()
+    assert not ProjectReference.objects.filter(project_no__iexact="TEST-SAME").exists()
 
 
 @pytest.mark.django_db

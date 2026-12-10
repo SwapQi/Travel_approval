@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
+from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -47,7 +48,6 @@ from .forms import (
     ApprovalForm,
     CheckResultForm,
     ItineraryForms,
-    ProjectReferenceForm,
     RejectForm,
     RequestForm,
     TravelerForms,
@@ -769,22 +769,72 @@ def management_detail(request, pk):
     )
 
 
+def _project_rows(post):
+    """把弹窗提交的多行项目号与项目名称整理成列表，保留原始顺序。"""
+    project_nos = post.getlist("project_no")
+    project_names = post.getlist("project_name")
+    rows = []
+    for index, project_no in enumerate(project_nos):
+        project_name = project_names[index] if index < len(project_names) else ""
+        rows.append({"project_no": project_no.strip(), "project_name": project_name.strip()})
+    return rows
+
+
+def _bulk_project_error(rows):
+    """校验批量新增的项目行；返回错误文案，全部合法时返回空字符串。
+
+    只对项目号做重复校验（库内已有 + 本批次内），项目名称仅检查是否填写。
+    """
+    kept = [row for row in rows if row["project_no"] or row["project_name"]]
+    if not kept:
+        return "请至少填写一行项目号和项目名称。"
+    for row in kept:
+        if not row["project_no"]:
+            return "存在未填写项目号的行，请补全或删除该行。"
+        if not row["project_name"]:
+            return f"项目号「{row['project_no']}」未填写项目名称。"
+    existing = {
+        no.casefold() for no in ProjectReference.objects.values_list("project_no", flat=True)
+    }
+    seen = set()
+    for row in kept:
+        key = row["project_no"].casefold()
+        if key in existing or key in seen:
+            return f"项目号「{row['project_no']}」已存在，请修改后重试。"
+        seen.add(key)
+    return ""
+
+
 @login_required
 def projects(request):
-    """财务预算管理员与超级管理员：查看并维护项目号与项目名称对照。"""
+    """财务预算管理员与超级管理员：查看并批量维护项目号与项目名称对照。"""
     _management_guard(request.user)
-    form = ProjectReferenceForm()
+    form_rows = [{"project_no": "", "project_name": ""}]
+    form_error = ""
+    open_modal = False
     if request.method == "POST":
         action = request.POST.get("action")
         if action == "add":
-            form = ProjectReferenceForm(request.POST)
-            if form.is_valid():
-                project = form.save()
-                messages.success(
-                    request, f"已新增项目：{project.project_no} {project.project_name}。"
-                )
-                return redirect("travel:projects")
-            messages.error(request, "项目号或项目名称不合法，请检查后重试。")
+            form_rows = _project_rows(request.POST)
+            form_error = _bulk_project_error(form_rows)
+            if form_error:
+                open_modal = True
+            else:
+                created = 0
+                try:
+                    with transaction.atomic():
+                        for row in form_rows:
+                            if not (row["project_no"] or row["project_name"]):
+                                continue
+                            ProjectReference.objects.create(**row)
+                            created += 1
+                except IntegrityError:
+                    form_error = "项目号已存在，请修改后重试。"
+                    open_modal = True
+                else:
+                    messages.success(request, f"已新增 {created} 个项目。")
+                    return redirect("travel:projects")
+            form_rows.append({"project_no": "", "project_name": ""})
         elif action == "remove":
             project = get_object_or_404(ProjectReference, pk=request.POST.get("project_id"))
             label = f"{project.project_no} {project.project_name}"
@@ -799,8 +849,13 @@ def projects(request):
         {
             "title": "项目管理",
             "subtitle": "维护项目号与项目名称对照，出差审批表填写项目时按此联动带出。",
-            "form": form,
             "projects": ProjectReference.objects.all(),
+            "project_nos": list(
+                ProjectReference.objects.values_list("project_no", flat=True).distinct()
+            ),
+            "form_rows": form_rows,
+            "form_error": form_error,
+            "open_modal": open_modal,
         },
     )
 
