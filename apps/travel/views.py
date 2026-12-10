@@ -47,6 +47,7 @@ from .forms import (
     ApprovalForm,
     CheckResultForm,
     ItineraryForms,
+    ProjectReferenceForm,
     RejectForm,
     RequestForm,
     TravelerForms,
@@ -672,7 +673,7 @@ XLSX_CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml
 
 
 def _management_guard(user) -> None:
-    """单据管理仅向超级管理员与财务成本管理员开放。"""
+    """单据管理与项目管理仅向超级管理员与财务预算管理员开放。"""
     if user.is_superuser or has_role(user, RoleCode.COST_STAFF):
         return
     raise PermissionDenied
@@ -764,6 +765,42 @@ def management_detail(request, pk):
             "title": f"单据详情（{req.request_no or '草稿'}）",
             "req": req,
             "reports": management_report_rows({"request_id": pk}),
+        },
+    )
+
+
+@login_required
+def projects(request):
+    """财务预算管理员与超级管理员：查看并维护项目号与项目名称对照。"""
+    _management_guard(request.user)
+    form = ProjectReferenceForm()
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "add":
+            form = ProjectReferenceForm(request.POST)
+            if form.is_valid():
+                project = form.save()
+                messages.success(
+                    request, f"已新增项目：{project.project_no} {project.project_name}。"
+                )
+                return redirect("travel:projects")
+            messages.error(request, "项目号或项目名称不合法，请检查后重试。")
+        elif action == "remove":
+            project = get_object_or_404(ProjectReference, pk=request.POST.get("project_id"))
+            label = f"{project.project_no} {project.project_name}"
+            project.delete()
+            messages.success(request, f"已删除项目：{label}。")
+            return redirect("travel:projects")
+        else:
+            messages.error(request, "未知操作。")
+    return render(
+        request,
+        "travel/projects.html",
+        {
+            "title": "项目管理",
+            "subtitle": "维护项目号与项目名称对照，出差审批表填写项目时按此联动带出。",
+            "form": form,
+            "projects": ProjectReference.objects.all(),
         },
     )
 

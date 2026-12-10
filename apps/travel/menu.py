@@ -41,4 +41,14 @@ def menu_items(user) -> list:
                 "order": 93,
             }
         )
+    # 项目管理仅向超级管理员与财务预算管理员开放，用于维护项目号/项目名称对照。
+    if user.is_superuser or has_role(user, RoleCode.COST_STAFF):
+        items.append(
+            {
+                "label": "项目管理",
+                "url_name": "travel:projects",
+                "icon": "folder",
+                "order": 94,
+            }
+        )
     return items

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} · 差旅审批{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'travel/apply.css' %}?v=20261210-2">{% endblock %}
+
+{% block content %}
+<div class="t-page-fill">
+{% include "components/page-header.html" %}
+
+<section class="t-card t-project-card" data-project-admin>
+  <form class="t-travel-filter" method="post" aria-label="新增项目">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add">
+    <div class="t-travel-filter-field">
+      <label class="form-label" for="{{ form.project_no.id_for_label }}">项目号</label>
+      {{ form.project_no }}
+      {{ form.project_no.errors }}
+    </div>
+    <div class="t-travel-filter-field">
+      <label class="form-label" for="{{ form.project_name.id_for_label }}">项目名称</label>
+      {{ form.project_name }}
+      {{ form.project_name.errors }}
+    </div>
+    <div class="t-travel-filter-actions">
+      <button class="btn btn-primary" type="submit">新增项目</button>
+    </div>
+  </form>
+
+  <div class="t-project-toolbar">
+    <div class="t-project-search">
+      <label class="form-label" for="project-search">检索</label>
+      <input
+        class="form-control"
+        id="project-search"
+        type="search"
+        placeholder="输入项目号或项目名称"
+        autocomplete="off"
+        data-project-search
+      >
+    </div>
+    <div class="t-project-sort">
+      <label class="form-label" for="project-sort">排序</label>
+      <select class="form-select" id="project-sort" data-project-sort>
+        <option value="no">项目号首字母 A→Z</option>
+        <option value="name">项目名称首字母 A→Z</option>
+      </select>
+    </div>
+    <p class="t-project-count" data-project-count>共 {{ projects|length }} 个项目。</p>
+  </div>
+
+  <div class="t-project-scroll">
+    <table class="table align-middle t-project-table">
+      <colgroup>
+        <col class="t-project-col-no">
+        <col class="t-project-col-name">
+        <col class="t-project-col-action">
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">项目号</th>
+          <th scope="col">项目名称</th>
+          <th scope="col" class="text-end">操作</th>
+        </tr>
+      </thead>
+      <tbody data-project-rows>
+        {% for project in projects %}
+        <tr data-project-no="{{ project.project_no }}" data-project-name="{{ project.project_name }}">
+          <td class="t-project-no">{{ project.project_no }}</td>
+          <td class="t-project-name">{{ project.project_name }}</td>
+          <td class="text-end">
+            <form method="post" onsubmit="return confirm('确认删除项目 {{ project.project_no }}？')">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="remove">
+              <input type="hidden" name="project_id" value="{{ project.pk }}">
+              <button class="btn btn-sm btn-outline-danger" type="submit">删除</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="t-admin-empty">尚未维护项目。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="t-project-empty" data-project-empty hidden>没有匹配的项目，请调整检索条件。</p>
+  </div>
+</section>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'travel/projects.js' %}?v=20261210-1" defer></script>{% endblock %}

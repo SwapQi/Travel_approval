@@ -237,3 +237,30 @@
 .t-application-intro-modal .modal-body { padding: 26px 24px 10px; }
 .t-application-intro-text { margin: 0; color: var(--t-text-1); font-size: 14px; line-height: 1.85; }
 .t-application-intro-modal .modal-footer { padding: 10px 24px 22px; border: 0; }
+
+/* ==== 项目管理（财务预算管理员 / 超级管理员） ==== */
+.t-project-card { display: flex; flex-direction: column; }
+.t-project-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 12px; }
+.t-project-search { flex: 1 1 260px; min-width: 200px; }
+.t-project-search .form-label, .t-project-sort .form-label { margin-bottom: 4px; color: var(--t-text-2); font-size: 12px; }
+.t-project-search .form-control, .t-project-sort .form-select { height: 38px; font-size: 13px; }
+.t-project-sort { flex: 0 0 190px; }
+.t-project-count { margin: 0 0 10px auto; color: var(--t-text-3); font-size: 13px; }
+.t-project-scroll { flex: 1 1 auto; min-height: 260px; overflow: auto; border: 1px solid var(--t-border-weak); border-radius: var(--t-radius-sm); }
+.t-project-table { width: 100%; min-width: 640px; margin-bottom: 0; table-layout: fixed; }
+.t-project-col-no { width: 24%; }
+.t-project-col-action { width: 120px; }
+.t-project-table th { position: sticky; top: 0; z-index: 1; padding: 13px 18px; border-bottom: 1px solid var(--t-border); background: var(--t-canvas); color: var(--t-text-2); font-size: 13px; font-weight: 600; text-align: left; white-space: nowrap; }
+.t-project-table td { padding: 13px 18px; border-bottom: 1px solid var(--t-border-weak); color: var(--t-text-1); font-size: 15px; line-height: 1.5; vertical-align: middle; text-align: left; overflow-wrap: anywhere; }
+.t-project-table th.text-end, .t-project-table td.text-end { text-align: right; }
+.t-project-table tbody tr:last-child td { border-bottom: 0; }
+.t-project-table tbody tr:hover td { background: var(--t-brand-soft); }
+.t-project-table tr[hidden] { display: none; }
+.t-project-table .t-project-no { font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: 0.2px; white-space: nowrap; }
+.t-project-table .t-project-name { color: var(--t-text-2); }
+.t-project-table .btn { font-size: 13px; }
+.t-project-empty { margin: 0; padding: 28px 18px; color: var(--t-text-3); font-size: 14px; text-align: center; }
+@media (max-width: 767px) {
+  .t-project-sort { flex: 1 1 100%; }
+  .t-project-count { margin-left: 0; }
+}
