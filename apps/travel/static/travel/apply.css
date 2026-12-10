@@ -239,28 +239,50 @@
 .t-application-intro-modal .modal-footer { padding: 10px 24px 22px; border: 0; }
 
 /* ==== 项目管理（财务预算管理员 / 超级管理员） ==== */
+.t-project-add-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
 .t-project-card { display: flex; flex-direction: column; }
-.t-project-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 12px; }
-.t-project-search { flex: 1 1 260px; min-width: 200px; }
-.t-project-search .form-label, .t-project-sort .form-label { margin-bottom: 4px; color: var(--t-text-2); font-size: 12px; }
-.t-project-search .form-control, .t-project-sort .form-select { height: 38px; font-size: 13px; }
-.t-project-sort { flex: 0 0 190px; }
-.t-project-count { margin: 0 0 10px auto; color: var(--t-text-3); font-size: 13px; }
+.t-project-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-bottom: 16px; }
+.t-project-search { flex: 1 1 300px; min-width: 220px; }
+.t-project-search .form-label, .t-project-sort .form-label { margin-bottom: 6px; color: var(--t-text-2); font-size: 16px; }
+.t-project-search .form-control, .t-project-sort .form-select { height: 48px; font-size: 18px; }
+.t-project-sort { flex: 0 0 240px; }
+.t-project-count { margin: 0 0 12px auto; color: var(--t-text-3); font-size: 17px; }
 .t-project-scroll { flex: 1 1 auto; min-height: 260px; overflow: auto; border: 1px solid var(--t-border-weak); border-radius: var(--t-radius-sm); }
-.t-project-table { width: 100%; min-width: 640px; margin-bottom: 0; table-layout: fixed; }
-.t-project-col-no { width: 24%; }
-.t-project-col-action { width: 120px; }
-.t-project-table th { position: sticky; top: 0; z-index: 1; padding: 13px 18px; border-bottom: 1px solid var(--t-border); background: var(--t-canvas); color: var(--t-text-2); font-size: 13px; font-weight: 600; text-align: left; white-space: nowrap; }
-.t-project-table td { padding: 13px 18px; border-bottom: 1px solid var(--t-border-weak); color: var(--t-text-1); font-size: 15px; line-height: 1.5; vertical-align: middle; text-align: left; overflow-wrap: anywhere; }
-.t-project-table th.text-end, .t-project-table td.text-end { text-align: right; }
+.t-project-table { width: 100%; min-width: 720px; margin-bottom: 0; table-layout: fixed; }
+.t-project-col-no { width: 26%; }
+.t-project-col-action { width: 160px; }
+.t-project-table th { position: sticky; top: 0; z-index: 1; padding: 16px 20px; border-bottom: 1px solid var(--t-border); background: var(--t-canvas); color: var(--t-text-2); font-size: 19px; font-weight: 600; text-align: left; white-space: nowrap; }
+.t-project-table td { padding: 16px 20px; border-bottom: 1px solid var(--t-border-weak); color: var(--t-text-1); font-size: 21px; line-height: 1.5; vertical-align: middle; text-align: left; overflow-wrap: anywhere; }
 .t-project-table tbody tr:last-child td { border-bottom: 0; }
 .t-project-table tbody tr:hover td { background: var(--t-brand-soft); }
 .t-project-table tr[hidden] { display: none; }
 .t-project-table .t-project-no { font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: 0.2px; white-space: nowrap; }
 .t-project-table .t-project-name { color: var(--t-text-2); }
-.t-project-table .btn { font-size: 13px; }
-.t-project-empty { margin: 0; padding: 28px 18px; color: var(--t-text-3); font-size: 14px; text-align: center; }
+.t-project-table td form { margin: 0; }
+.t-project-table .btn { font-size: 17px; }
+.t-project-table-empty { margin: 0; padding: 32px 20px; color: var(--t-text-3); font-size: 20px; text-align: center; }
+
+/* 新增项目弹窗：多行项目号/项目名称，底部红字提示重复项目号。 */
+.t-project-modal .modal-dialog { max-width: 720px; }
+.t-project-modal .modal-content { border: 0; border-radius: var(--t-radius-md); box-shadow: 0 18px 48px rgba(15, 23, 42, 0.18); }
+.t-project-modal .modal-header { padding: 22px 26px 12px; border-bottom: 0; }
+.t-project-modal .modal-title { font-size: 21px; font-weight: 700; }
+.t-project-modal .modal-body { padding: 6px 26px 8px; }
+.t-project-modal .modal-footer { padding: 12px 26px 24px; border-top: 0; gap: 10px; }
+.t-project-form-head, .t-project-form-row { display: grid; grid-template-columns: 220px minmax(0, 1fr) 44px; align-items: center; gap: 12px; }
+.t-project-form-head { margin-bottom: 8px; color: var(--t-text-2); font-size: 16px; font-weight: 600; }
+.t-project-form-rows { display: flex; flex-direction: column; gap: 10px; }
+.t-project-form-row .form-control { height: 46px; font-size: 17px; }
+.t-project-form-row .t-project-row-remove { width: 44px; height: 46px; padding: 0; font-size: 22px; line-height: 1; color: var(--t-text-3); }
+.t-project-row-remove:hover { color: var(--t-danger); border-color: var(--t-danger); background: var(--t-danger-bg); }
+.t-project-add-row { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 16px; }
+.t-project-form-error { margin: 14px 0 0; color: var(--t-danger); font-size: 16px; font-weight: 600; }
+
 @media (max-width: 767px) {
   .t-project-sort { flex: 1 1 100%; }
   .t-project-count { margin-left: 0; }
+  .t-project-form-head { display: none; }
+  .t-project-form-row { grid-template-columns: minmax(0, 1fr) 44px; row-gap: 8px; }
+  .t-project-form-row .form-control[name="project_name"] { grid-column: 1 / 2; }
+  .t-project-form-row .t-project-row-remove { grid-column: 2 / 3; grid-row: 1 / 3; height: 100%; }
 }

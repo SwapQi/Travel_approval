@@ -1,32 +1,23 @@
 {% extends "base.html" %}
+{% load core_tags %}
 {% load static %}
 
 {% block title %}{{ title }} · 差旅审批{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'travel/apply.css' %}?v=20261210-2">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'travel/apply.css' %}?v=20261210-3">{% endblock %}
 
 {% block content %}
 <div class="t-page-fill">
-{% include "components/page-header.html" %}
+<div class="t-travel-page-head">
+  <div>{% include "components/page-header.html" %}</div>
+  <button
+    type="button"
+    class="btn btn-primary t-project-add-btn"
+    data-bs-toggle="modal"
+    data-bs-target="#projectAddModal"
+  >{% icon "plus" %} 新增项目</button>
+</div>
 
 <section class="t-card t-project-card" data-project-admin>
-  <form class="t-travel-filter" method="post" aria-label="新增项目">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="add">
-    <div class="t-travel-filter-field">
-      <label class="form-label" for="{{ form.project_no.id_for_label }}">项目号</label>
-      {{ form.project_no }}
-      {{ form.project_no.errors }}
-    </div>
-    <div class="t-travel-filter-field">
-      <label class="form-label" for="{{ form.project_name.id_for_label }}">项目名称</label>
-      {{ form.project_name }}
-      {{ form.project_name.errors }}
-    </div>
-    <div class="t-travel-filter-actions">
-      <button class="btn btn-primary" type="submit">新增项目</button>
-    </div>
-  </form>
-
   <div class="t-project-toolbar">
     <div class="t-project-search">
       <label class="form-label" for="project-search">检索</label>
@@ -60,7 +51,7 @@
         <tr>
           <th scope="col">项目号</th>
           <th scope="col">项目名称</th>
-          <th scope="col" class="text-end">操作</th>
+          <th scope="col">操作</th>
         </tr>
       </thead>
       <tbody data-project-rows>
@@ -68,7 +59,7 @@
         <tr data-project-no="{{ project.project_no }}" data-project-name="{{ project.project_name }}">
           <td class="t-project-no">{{ project.project_no }}</td>
           <td class="t-project-name">{{ project.project_name }}</td>
-          <td class="text-end">
+          <td>
             <form method="post" onsubmit="return confirm('确认删除项目 {{ project.project_no }}？')">
               {% csrf_token %}
               <input type="hidden" name="action" value="remove">
@@ -82,10 +73,104 @@
         {% endfor %}
       </tbody>
     </table>
-    <p class="t-project-empty" data-project-empty hidden>没有匹配的项目，请调整检索条件。</p>
+    <p class="t-project-table-empty" data-project-empty hidden>没有匹配的项目，请调整检索条件。</p>
   </div>
 </section>
 </div>
+
+<div
+  class="modal fade t-project-modal"
+  id="projectAddModal"
+  tabindex="-1"
+  aria-labelledby="projectAddModalLabel"
+  aria-hidden="true"
+  {% if open_modal %}data-project-open-modal{% endif %}
+>
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <form method="post" data-project-form>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add">
+        <div class="modal-header">
+          <h2 class="modal-title" id="projectAddModalLabel">新增项目</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+        </div>
+        <div class="modal-body">
+          <div class="t-project-form-head" aria-hidden="true">
+            <span>项目号</span>
+            <span>项目名称</span>
+            <span></span>
+          </div>
+          <div class="t-project-form-rows" data-project-form-rows>
+            {% for row in form_rows %}
+            <div class="t-project-form-row">
+              <input
+                class="form-control"
+                type="text"
+                name="project_no"
+                value="{{ row.project_no }}"
+                maxlength="40"
+                placeholder="如 A24B9D"
+                autocomplete="off"
+              >
+              <input
+                class="form-control"
+                type="text"
+                name="project_name"
+                value="{{ row.project_name }}"
+                maxlength="200"
+                placeholder="项目名称"
+                autocomplete="off"
+              >
+              <button
+                type="button"
+                class="btn btn-outline-secondary t-project-row-remove"
+                data-project-remove-row
+                aria-label="删除本行"
+              >×</button>
+            </div>
+            {% endfor %}
+          </div>
+          <button type="button" class="btn btn-outline-primary t-project-add-row" data-project-add-row>{% icon "plus" %} 新增栏</button>
+          <p class="t-project-form-error" data-project-form-error{% if not form_error %} hidden{% endif %}>{{ form_error }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="submit" class="btn btn-primary">确认添加</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<template data-project-row-template>
+  <div class="t-project-form-row">
+    <input
+      class="form-control"
+      type="text"
+      name="project_no"
+      maxlength="40"
+      placeholder="如 A24B9D"
+      autocomplete="off"
+    >
+    <input
+      class="form-control"
+      type="text"
+      name="project_name"
+      maxlength="200"
+      placeholder="项目名称"
+      autocomplete="off"
+    >
+    <button
+      type="button"
+      class="btn btn-outline-secondary t-project-row-remove"
+      data-project-remove-row
+      aria-label="删除本行"
+    >×</button>
+  </div>
+</template>
+
+{{ project_nos|json_script:"project-existing-nos" }}
 {% endblock %}
 
-{% block extra_js %}<script src="{% static 'travel/projects.js' %}?v=20261210-1" defer></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'travel/projects.js' %}?v=20261210-2" defer></script>{% endblock %}
