@@ -800,25 +800,6 @@ def switch_identity(request):
     return HttpResponseRedirect(reverse("core:home"))
 
 
-SEASON_COPY = {
-    "spring": {"alt": "春日列车主题插画"},
-    "summer": {"alt": "夏日列车主题插画"},
-    "autumn": {"alt": "秋日列车主题插画"},
-    "winter": {"alt": "冬日列车主题插画"},
-}
-
-
-def season_for_month(month: int) -> str:
-    """按月份返回季节标识：3–5 春、6–8 夏、9–11 秋、12–2 冬。"""
-    if 3 <= month <= 5:
-        return "spring"
-    if 6 <= month <= 8:
-        return "summer"
-    if 9 <= month <= 11:
-        return "autumn"
-    return "winter"
-
-
 class EmployeeLoginView(auth_views.LoginView):
     """工号登录：初始密码为工号的账号登录后强制先修改密码。"""
 
@@ -827,14 +808,11 @@ class EmployeeLoginView(auth_views.LoginView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        today = timezone.localdate()
-        season = season_for_month(today.month)
         context.update(
             {
-                "login_date": today,
-                "season_key": season,
-                "season_image": static(f"core/login/{season}.png"),
-                **SEASON_COPY[season],
+                "login_date": timezone.localdate(),
+                "login_background": static("core/ui/login-background.webp"),
+                "login_background_small": static("core/ui/login-background-1024.webp"),
             }
         )
         return context

@@ -15,3 +15,5 @@ backups/
 .vscode/
 docs/*.xlsx
 docs/*.xls
+travel-ui-kit-v2/
+travel-approval-*.zip
