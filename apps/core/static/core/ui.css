@@ -29,6 +29,45 @@
   border-radius: var(--t-radius-sm);
 }
 
+/* 次要 / 描边 / 危险按钮统一到令牌，避免 Bootstrap 默认红蓝与品牌蓝不一致 */
+.btn-outline-primary {
+  --bs-btn-color: var(--t-brand);
+  --bs-btn-border-color: var(--t-brand);
+  --bs-btn-hover-bg: var(--t-brand);
+  --bs-btn-hover-border-color: var(--t-brand);
+  --bs-btn-active-bg: var(--t-brand-hover);
+  --bs-btn-active-border-color: var(--t-brand-hover);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--t-text-2);
+  --bs-btn-border-color: var(--t-border);
+  --bs-btn-hover-color: var(--t-text-1);
+  --bs-btn-hover-bg: var(--t-canvas);
+  --bs-btn-hover-border-color: var(--t-border);
+  --bs-btn-active-color: var(--t-text-1);
+  --bs-btn-active-bg: var(--t-border-weak);
+  --bs-btn-active-border-color: var(--t-border);
+}
+
+.btn-outline-danger {
+  --bs-btn-color: var(--t-danger);
+  --bs-btn-border-color: var(--t-danger);
+  --bs-btn-hover-bg: var(--t-danger);
+  --bs-btn-hover-border-color: var(--t-danger);
+  --bs-btn-active-bg: var(--t-danger-hover);
+  --bs-btn-active-border-color: var(--t-danger-hover);
+}
+
+.btn-danger {
+  --bs-btn-bg: var(--t-danger);
+  --bs-btn-border-color: var(--t-danger);
+  --bs-btn-hover-bg: var(--t-danger-hover);
+  --bs-btn-hover-border-color: var(--t-danger-hover);
+  --bs-btn-active-bg: var(--t-danger-hover);
+  --bs-btn-active-border-color: var(--t-danger-hover);
+}
+
 /* 输入框：字段圆角、聚焦环统一，手机字号在 tokens.css 中已提升到 16px */
 .form-control,
 .form-select {
@@ -66,6 +105,25 @@
 .modal-title {
   color: var(--t-text-1);
   font-weight: 700;
+}
+
+/* 表格：统一表头弱化文字、行分隔线与基础字号；各页的 .t-*-table 可在其后覆盖 */
+.table {
+  --bs-table-color: var(--t-text-1);
+  --bs-table-border-color: var(--t-border-weak);
+  margin-bottom: 0;
+  color: var(--t-text-1);
+  font-size: 14px;
+}
+
+.table th {
+  color: var(--t-text-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
