@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}{% if overview_scope == 'all' %}事业部差旅总览{% else %}我的工作台{% endif %} · 维保差旅{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'core/dashboard.css' %}?v=20261211-2">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/dashboard.css' %}?v=20261212b">{% endblock %}
 {% block body_class %}t-workbench{% endblock %}
 {% block backdrop %}
 <div class="t-workbench-backdrop" aria-hidden="true">
-  <img src="{% static 'core/ui/web-background.webp' %}?v=20261212a" srcset="{% static 'core/ui/web-background-1024.webp' %}?v=20261212a 1024w, {% static 'core/ui/web-background.webp' %}?v=20261212a 2064w" sizes="100vw" width="2064" height="1142" alt="" decoding="async">
+  <img src="{% static 'core/ui/web-background.webp' %}?v=20261212b" srcset="{% static 'core/ui/web-background-1024.webp' %}?v=20261212b 1024w, {% static 'core/ui/web-background.webp' %}?v=20261212b 2064w, {% static 'core/ui/web-background-2880.webp' %}?v=20261212b 2880w" sizes="100vw" width="2064" height="1142" alt="" decoding="async">
 </div>
 <div class="t-workbench-landscape" aria-hidden="true">
-  <img src="{% static 'core/ui/footer-landscape.webp' %}?v=20261212a" alt="" loading="lazy" decoding="async">
+  <img src="{% static 'core/ui/footer-landscape.webp' %}?v=20261212b" alt="" loading="lazy" decoding="async">
 </div>
 {% endblock %}
 {% block content %}
@@ -23,18 +23,18 @@
 </div>
 <p class="t-dashboard-scope">下方任务、报告和申请统计仅涉及当前账号；费用预览按{% if overview_scope == 'all' %}事业部整体{% else %}本人所属部门{% endif %}展示。</p>
 <div class="t-dashboard-metrics t-dashboard-metrics-personal" aria-label="我的差旅概况">
-  <div class="t-dashboard-metric"><span>本月发起申请</span><strong>{{ month_requests }}</strong><small>单 · 按当前账号创建时间</small></div>
-  <div class="t-dashboard-metric"><span>待我处理</span><strong>{{ task_count }}</strong><small>项 · 费用审核、派差或报告</small></div>
+  <div class="t-dashboard-metric"><span>本月发起申请</span><strong>{{ month_requests }}</strong><small>单 · 本月新建</small></div>
+  <div class="t-dashboard-metric"><span>待我处理</span><strong>{{ task_count }}</strong><small>项 · 审核/派差/报告</small></div>
   <div class="t-dashboard-metric"><span>我的出差报告</span><strong>{{ report_count }}</strong><small>份 · 已签署 {{ signed_count }} 份</small></div>
-  <div class="t-dashboard-metric"><span>{% if overview_scope == 'all' %}事业部可用余额{% else %}本部门可用余额{% endif %}</span><strong>¥{{ overview_pool.available }}</strong><small>元 · 已扣减已报销（EAS）与在途预占（审批表）</small></div>
+  <div class="t-dashboard-metric"><span>{% if overview_scope == 'all' %}事业部可用余额{% else %}本部门可用余额{% endif %}</span><strong>¥{{ overview_pool.available }}</strong><small>元 · 已扣 EAS 报销与在途预占</small></div>
 </div>
 
 {% if overview_finance and overview_scope == 'all' %}
 <div class="t-dashboard-metrics t-dashboard-metrics-overview" aria-label="事业部总览指标">
-  <div class="t-dashboard-metric"><span>本月差旅支出</span><strong>¥{{ overview_finance.kpis.estimate_label }}</strong><small>{{ overview_finance.month_label }} · 预估，不含 EAS 实际报销</small></div>
-  <div class="t-dashboard-metric"><span>本月出差人次</span><strong>{{ overview_finance.kpis.travelers }}</strong><small>人次 · 按人员清单累计</small></div>
-  <div class="t-dashboard-metric"><span>本月已填申请单</span><strong>{{ overview_month_requests }}</strong><small>单 · {{ overview_finance.month_label }}提交</small></div>
-  <div class="t-dashboard-metric"><span>本月已填报告</span><strong>{{ overview_month_reports }}</strong><small>份 · {{ overview_finance.month_label }}完成填报</small></div>
+  <div class="t-dashboard-metric"><span>本月差旅支出</span><strong>¥{{ overview_finance.kpis.estimate_label }}</strong><small>预估 · 不含 EAS 实际报销</small></div>
+  <div class="t-dashboard-metric"><span>本月出差人次</span><strong>{{ overview_finance.kpis.travelers }}</strong><small>人次 · 按人员累计</small></div>
+  <div class="t-dashboard-metric"><span>本月已填申请单</span><strong>{{ overview_month_requests }}</strong><small>单 · 本月提交</small></div>
+  <div class="t-dashboard-metric"><span>本月已填报告</span><strong>{{ overview_month_reports }}</strong><small>份 · 本月完成填报</small></div>
 </div>
 {% endif %}
 
