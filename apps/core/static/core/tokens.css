@@ -48,10 +48,11 @@
   --t-shadow-float: 0 10px 24px -8px rgba(23, 43, 77, 0.18);
   --t-shadow-panel: 0 30px 70px -24px rgba(23, 43, 77, 0.38);
 
-  /* 磨砂面（登录卡片、浮层） */
-  --t-glass-bg: rgba(255, 255, 255, 0.88);
-  --t-glass-border: rgba(255, 255, 255, 0.7);
-  --t-glass-blur: 18px;
+  /* 液态玻璃面（登录卡片、浮层）：半透明白 + 强模糊 + 内侧高光 */
+  --t-glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.36) 48%, rgba(255, 255, 255, 0.54) 100%);
+  --t-glass-border: rgba(255, 255, 255, 0.62);
+  --t-glass-blur: 26px;
+  --t-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
 
   --t-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
