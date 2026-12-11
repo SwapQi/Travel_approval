@@ -1,14 +1,11 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}{% if overview_scope == 'all' %}事业部差旅总览{% else %}我的工作台{% endif %} · 维保差旅{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'core/dashboard.css' %}?v=20261212c">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/dashboard.css' %}?v=20261212e">{% endblock %}
 {% block body_class %}t-workbench{% endblock %}
 {% block backdrop %}
 <div class="t-workbench-backdrop" aria-hidden="true">
-  <img src="{% static 'core/ui/web-background.webp' %}?v=20261212d" srcset="{% static 'core/ui/web-background-1024.webp' %}?v=20261212d 1024w, {% static 'core/ui/web-background.webp' %}?v=20261212d 2080w, {% static 'core/ui/web-background-2880.webp' %}?v=20261212d 2880w" sizes="100vw" width="2080" height="1152" alt="" decoding="async">
-</div>
-<div class="t-workbench-landscape" aria-hidden="true">
-  <img src="{% static 'core/ui/footer-landscape.webp' %}?v=20261212b" alt="" loading="lazy" decoding="async">
+  <img src="{% static 'core/ui/web-background.webp' %}?v=20261212e" srcset="{% static 'core/ui/web-background-1024.webp' %}?v=20261212e 1024w, {% static 'core/ui/web-background.webp' %}?v=20261212e 2080w, {% static 'core/ui/web-background-2880.webp' %}?v=20261212e 2880w" sizes="100vw" width="2080" height="1152" alt="" decoding="async">
 </div>
 {% endblock %}
 {% block content %}

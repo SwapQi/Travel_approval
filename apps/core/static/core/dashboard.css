@@ -1,11 +1,9 @@
-/* 工作台背景：整幅景观铺底，底部保留原设计低景。两层均为装饰层，不拦截交互、不影响滚动。 */
+/* 工作台背景：整幅景观铺底，装饰层不拦截交互、不影响滚动。 */
 .t-workbench { background: var(--t-canvas); }
 .t-workbench-backdrop { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
 /* 宽度跟随视口、高度按原图比例自适应：只等比缩小，不放大位图，避免高窄视口下被 cover 拉伸发糊。 */
 .t-workbench-backdrop img { display: block; width: 100%; height: auto; object-position: center top; }
 .t-workbench-backdrop::after { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(239, 243, 248, 0) 0%, rgba(239, 243, 248, .24) 42%, rgba(239, 243, 248, .88) 100%); content: ""; }
-.t-workbench-landscape { position: fixed; right: 0; bottom: 0; left: 0; z-index: -1; max-height: 132px; overflow: hidden; opacity: .9; pointer-events: none; }
-.t-workbench-landscape img { display: block; width: 100%; height: auto; }
 
 .t-dashboard-breadcrumb { display: flex; gap: 9px; margin-bottom: 12px; color: var(--t-text-3); font-size: 12px; }
 .t-dashboard-breadcrumb a { color: var(--t-text-3); text-decoration: none; }
@@ -150,10 +148,11 @@
   .t-pool-fill svg { animation: none; }
 }
 @media (max-width: 1200px) {
-  .t-dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .t-dashboard-metrics,
+  .t-dashboard-metrics-personal,
+  .t-dashboard-metrics-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) {
-  .t-workbench-landscape { max-height: 78px; }
   .t-dashboard-head { align-items: flex-start; flex-wrap: wrap; }
   .t-dashboard-head-actions { width: 100%; justify-content: space-between; }
   .t-dashboard-head-actions select.t-dashboard-date { flex: 1 1 auto; min-height: 44px; }
