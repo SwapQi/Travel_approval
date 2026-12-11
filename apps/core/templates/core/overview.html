@@ -67,9 +67,9 @@
           </div>
           <div class="t-pool-big"><strong class="t-num{% if pool_total.alert == 'negative' %} t-pool-negative{% endif %}" id="overview-pool-available">¥{{ pool_total.available }}</strong></div>
           <div class="t-pool-breakdown">
-            <div><span class="t-pool-legend"><i style="background:#9db9e4"></i>已报销（EAS）</span><span class="t-num" id="overview-pool-spent">¥{{ pool_total.spent }}</span></div>
-            <div><span class="t-pool-legend"><i style="background:#f3bd55"></i>在途预占（审批表）</span><span class="t-num" id="overview-pool-reserved">¥{{ pool_total.reserved }}</span></div>
-            <div><span class="t-pool-legend"><i style="background:#3b82f6"></i>可用</span><span class="t-num" id="overview-pool-available-2">¥{{ pool_total.available }}</span></div>
+            <div><span class="t-pool-legend"><i style="background:var(--t-text-3)"></i>已报销（EAS）</span><span class="t-num" id="overview-pool-spent">¥{{ pool_total.spent }}</span></div>
+            <div><span class="t-pool-legend"><i style="background:var(--t-warn)"></i>在途预占（审批表）</span><span class="t-num" id="overview-pool-reserved">¥{{ pool_total.reserved }}</span></div>
+            <div><span class="t-pool-legend"><i style="background:var(--t-brand)"></i>可用</span><span class="t-num" id="overview-pool-available-2">¥{{ pool_total.available }}</span></div>
           </div>
           <div class="t-pool-bar" aria-hidden="true">
             <span class="t-pool-bar-spent" id="overview-pool-bar-spent" style="width: {% widthratio pool_total.spent pool_total.total 100 %}%"></span>
