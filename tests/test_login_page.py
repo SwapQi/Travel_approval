@@ -34,8 +34,8 @@ def test_login_page_only_offers_employee_password_login(client):
     assert "工号登录" in html
     # README 要求：仅工号密码、显示密码、初始密码提示和时间，删除宣传语与其他登录方式。
     assert "首次登录后需修改初始密码" in html
-    assert "t-login-brand-name" in html
-    assert "维保差旅" in html
+    assert "t-login-logo" in html
+    assert "core/ui/login-logo.png" in html
     assert "差旅审批管理平台" in html
     for removed in ("SSO", "微信", "二维码", "企业账号", "使用管理员分配的工号"):
         assert removed not in html

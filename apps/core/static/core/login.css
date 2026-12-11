@@ -72,8 +72,8 @@
   position: relative;
   z-index: 2;
   isolation: isolate;
-  width: min(444px, 100%);
-  padding: clamp(28px, 3.2vw, 38px);
+  width: min(396px, 100%);
+  padding: clamp(32px, 3.6vw, 44px);
   border: 1px solid var(--t-glass-border);
   border-radius: 28px;
   background: var(--t-glass-bg);
@@ -100,50 +100,17 @@
   pointer-events: none;
 }
 
-/* 品牌区：渐变图标 + 产品名 + 平台名 */
-.t-login-brand {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-
+/* 品牌标识：使用设计稿的组合标识图，宽高由 500×108 原图等比缩放。 */
 .t-login-logo {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 15px;
-  background: var(--t-gradient-brand);
-  box-shadow:
-    0 12px 24px -10px rgba(var(--t-brand-rgb), 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  color: var(--t-surface);
-}
-
-.t-login-logo svg { width: 25px; height: 25px; }
-
-.t-login-brand-name {
-  margin: 0;
-  color: var(--t-text-1);
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
-}
-
-.t-login-brand-sub {
-  margin: 4px 0 0;
-  color: var(--t-text-3);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  line-height: 1.4;
+  display: block;
+  width: min(250px, 82%);
+  height: auto;
 }
 
 /* 登录方式：当前仅工号登录，按参考稿以单选标签呈现。 */
 .t-login-tabs {
   display: flex;
-  margin-top: 24px;
+  margin-top: 26px;
   border-bottom: 1px solid rgba(23, 43, 77, 0.1);
 }
 
@@ -167,11 +134,11 @@
 }
 
 .t-login-form {
-  margin-top: 20px;
+  margin-top: 28px;
 }
 
 .t-login-field + .t-login-field {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 /* 视觉隐藏但保留给读屏 */
@@ -204,7 +171,7 @@
 
 .t-login-input input {
   width: 100%;
-  height: 50px;
+  height: 54px;
   padding: 0 14px 0 44px;
   border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: var(--t-radius-field);
@@ -279,8 +246,8 @@
   justify-content: center;
   gap: 10px;
   width: 100%;
-  height: 50px;
-  margin-top: 22px;
+  height: 54px;
+  margin-top: 30px;
   border: 0;
   border-radius: var(--t-radius-field);
   background: var(--t-gradient-brand);
@@ -305,7 +272,7 @@
 .t-login-submit:active { transform: none; }
 
 .t-login-hint {
-  margin: 18px 0 0;
+  margin: 22px 0 0;
   color: var(--t-text-2);
   font-size: 12px;
   line-height: 1.7;
@@ -315,8 +282,8 @@
 .t-login-foot {
   display: flex;
   justify-content: center;
-  margin-top: 22px;
-  padding-top: 18px;
+  margin-top: 26px;
+  padding-top: 20px;
   border-top: 1px solid var(--t-border-weak);
 }
 
@@ -368,7 +335,7 @@
     padding: 28px 24px;
   }
 
-  .t-login-card { width: min(460px, 100%); }
+  .t-login-card { width: min(412px, 100%); }
 }
 
 /* 手机：卡片接近全宽，输入框 16px 避免 iOS 聚焦缩放。 */
@@ -380,8 +347,8 @@
     border-radius: 20px;
   }
 
-  .t-login-brand-name { font-size: 20px; }
-  .t-login-form { margin-top: 22px; }
+  .t-login-logo { width: min(220px, 78%); }
+  .t-login-form { margin-top: 24px; }
   .t-login-input input { font-size: 16px; }
   .t-login-date em { display: none; }
   .t-login-petal:nth-child(n + 5) { display: none; }
