@@ -23,13 +23,17 @@
 .t-dashboard-metric strong { display: block; margin: 10px 0 6px; overflow: hidden; font-size: clamp(22px, 1.9vw, 30px); font-variant-numeric: tabular-nums; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
 .t-dashboard-metric .t-dashboard-unavailable { font-size: 20px; color: var(--t-text-2); }
 .t-dashboard-metric small { display: block; overflow: hidden; color: var(--t-text-3); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-.t-dashboard-metrics-overview { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.t-dashboard-metrics-overview { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 /* 个人工作台四张指标：白卡集中在页面上方，数值放大。 */
-.t-dashboard-metrics-personal { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.t-dashboard-metrics-personal { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .t-dashboard-metrics-personal .t-dashboard-metric { padding: 22px 24px 20px; }
 .t-dashboard-metrics-personal .t-dashboard-metric strong { margin: 10px 0 8px; font-size: clamp(24px, 2vw, 32px); font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
 .t-dashboard-metrics-personal .t-dashboard-metric small { font-size: 11px; }
 .t-dashboard-metrics-personal .t-dashboard-unavailable { font-size: 26px; }
+/* 金额指标卡：横向跨两栏获得更宽空间，数值不截断，保证 ¥ 金额一行完整展示。 */
+.t-dashboard-metrics .t-dashboard-metric-money { grid-column: span 2; }
+.t-dashboard-metrics .t-dashboard-metric-money strong { overflow: visible; font-size: clamp(20px, 1.6vw, 28px); letter-spacing: -.02em; text-overflow: clip; }
+.t-dashboard-metrics .t-dashboard-metric-money small { white-space: normal; }
 .t-dashboard-trend { width: 100%; flex: 1 1 auto; min-height: 240px; }
 .t-dashboard-head-actions select.t-dashboard-date { width: auto; }
 .t-dashboard-card { margin-bottom: 20px; padding: var(--t-card-pad); }
