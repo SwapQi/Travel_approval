@@ -23,7 +23,7 @@
   /* 状态色（前景 / 背景） */
   --t-ok: #059669;      --t-ok-bg: #ecfdf5;
   --t-warn: #d97706;    --t-warn-bg: #fffbeb;
-  --t-danger: #dc2626;  --t-danger-bg: #fef2f2;
+  --t-danger: #dc2626;  --t-danger-bg: #fef2f2; --t-danger-hover: #b91c1c;
   --t-info: #2563eb;    --t-info-bg: #eff6ff;
   --t-neutral: #6b7280; --t-neutral-bg: #f3f4f6;
 
@@ -93,7 +93,7 @@
 
 /* 卡片 */
 .t-card {
-  background: #fff;
+  background: var(--t-surface);
   border: 1px solid var(--t-border-weak);
   border-radius: var(--t-radius-md);
   padding: var(--t-card-pad);
@@ -108,6 +108,8 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 .t-badge-ok      { color: var(--t-ok);      background: var(--t-ok-bg); }
 .t-badge-warn    { color: var(--t-warn);    background: var(--t-warn-bg); }

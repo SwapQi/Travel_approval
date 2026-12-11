@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}{% if overview_scope == 'all' %}事业部差旅总览{% else %}我的工作台{% endif %} · 维保差旅{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'core/dashboard.css' %}?v=20261211-1">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/dashboard.css' %}?v=20261211-2">{% endblock %}
 {% block body_class %}t-workbench{% endblock %}
 {% block backdrop %}
 <div class="t-workbench-backdrop" aria-hidden="true">
-  <img src="{% static 'core/ui/web-background.webp' %}" srcset="{% static 'core/ui/web-background-1024.webp' %} 1024w, {% static 'core/ui/web-background.webp' %} 2064w" sizes="100vw" alt="" decoding="async">
+  <img src="{% static 'core/ui/web-background.webp' %}?v=20261212a" srcset="{% static 'core/ui/web-background-1024.webp' %}?v=20261212a 1024w, {% static 'core/ui/web-background.webp' %}?v=20261212a 2064w" sizes="100vw" width="2064" height="1142" alt="" decoding="async">
 </div>
 <div class="t-workbench-landscape" aria-hidden="true">
-  <img src="{% static 'core/ui/footer-landscape.webp' %}" alt="" loading="lazy" decoding="async">
+  <img src="{% static 'core/ui/footer-landscape.webp' %}?v=20261212a" alt="" loading="lazy" decoding="async">
 </div>
 {% endblock %}
 {% block content %}
