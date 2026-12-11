@@ -73,7 +73,9 @@
   z-index: 2;
   isolation: isolate;
   width: min(396px, 100%);
-  padding: clamp(32px, 3.6vw, 44px);
+  /* 顶部留白多于底部，并把卡片整体上移一点，使登录框顶部更高。 */
+  margin-bottom: 20px;
+  padding: clamp(40px, 4vw, 52px) clamp(24px, 3vw, 36px) clamp(32px, 3.2vw, 44px);
   border: 1px solid var(--t-glass-border);
   border-radius: 28px;
   background: var(--t-glass-bg);
@@ -100,11 +102,12 @@
   pointer-events: none;
 }
 
-/* 品牌标识：使用设计稿的组合标识图，宽高由 500×108 原图等比缩放。 */
+/* 品牌标识：设计稿组合标识图，居中展示，宽高由 500×108 原图等比缩放。 */
 .t-login-logo {
   display: block;
-  width: min(250px, 82%);
+  width: min(286px, 90%);
   height: auto;
+  margin: 0 auto;
 }
 
 /* 登录方式：当前仅工号登录，按参考稿以单选标签呈现。 */
@@ -343,11 +346,11 @@
   .t-login { padding: 16px 14px; }
 
   .t-login-card {
-    padding: 26px 20px 22px;
+    padding: 34px 20px 24px;
     border-radius: 20px;
   }
 
-  .t-login-logo { width: min(220px, 78%); }
+  .t-login-logo { width: min(248px, 88%); }
   .t-login-form { margin-top: 24px; }
   .t-login-input input { font-size: 16px; }
   .t-login-date em { display: none; }
