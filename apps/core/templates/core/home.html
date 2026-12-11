@@ -1,12 +1,24 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}{% if overview_scope == 'all' %}事业部差旅总览{% else %}我的工作台{% endif %} · 维保差旅{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'core/dashboard.css' %}?v=20261202-1">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/dashboard.css' %}?v=20261211-1">{% endblock %}
+{% block body_class %}t-workbench{% endblock %}
+{% block backdrop %}
+<div class="t-workbench-backdrop" aria-hidden="true">
+  <img src="{% static 'core/ui/web-background.webp' %}" srcset="{% static 'core/ui/web-background-1024.webp' %} 1024w, {% static 'core/ui/web-background.webp' %} 2064w" sizes="100vw" alt="" decoding="async">
+</div>
+<div class="t-workbench-landscape" aria-hidden="true">
+  <img src="{% static 'core/ui/footer-landscape.webp' %}" alt="" loading="lazy" decoding="async">
+</div>
+{% endblock %}
 {% block content %}
 <div class="t-page-fill{% if overview_scope != 'all' %} t-page-fill-dept{% endif %}">
 <nav class="t-dashboard-breadcrumb" aria-label="面包屑"><a href="{% url 'core:home' %}">工作空间</a><span>›</span><span>工作台</span></nav>
 <div class="t-dashboard-head">
-  <div><h1>{% if overview_scope == 'all' %}事业部差旅总览{% else %}我的工作台{% endif %}</h1><p>每一次任务、每一笔费用，尽在掌握。</p></div>
+  <div class="t-dashboard-greeting">
+    <h1>{{ greeting }}，{{ user.display_name|default:user.username }}</h1>
+    <p>欢迎使用维保差旅审批管理平台 · 每一次任务、每一笔费用，尽在掌握。</p>
+  </div>
   <div class="t-dashboard-head-actions"><span class="t-dashboard-date">{{ today|date:"Y年n月" }}</span><a class="btn btn-primary" href="{% url 'travel:create' %}">+ 出差申请</a></div>
 </div>
 <p class="t-dashboard-scope">下方任务、报告和申请统计仅涉及当前账号；费用预览按{% if overview_scope == 'all' %}事业部整体{% else %}本人所属部门{% endif %}展示。</p>
@@ -62,9 +74,9 @@
           </div>
           <div class="t-pool-big"><strong class="t-num{% if overview_pool.alert == 'negative' %} t-pool-negative{% endif %}" id="overview-pool-available">¥{{ overview_pool.available }}</strong></div>
           <div class="t-pool-breakdown">
-            <div><span class="t-pool-legend"><i style="background:#9db9e4"></i>已报销（EAS）</span><span class="t-num" id="overview-pool-spent">¥{{ overview_pool.spent }}</span></div>
-            <div><span class="t-pool-legend"><i style="background:#f3bd55"></i>在途预占（审批表）</span><span class="t-num" id="overview-pool-reserved">¥{{ overview_pool.reserved }}</span></div>
-            <div><span class="t-pool-legend"><i style="background:#3b82f6"></i>可用</span><span class="t-num" id="overview-pool-available-2">¥{{ overview_pool.available }}</span></div>
+            <div><span class="t-pool-legend"><i style="background:var(--t-text-3)"></i>已报销（EAS）</span><span class="t-num" id="overview-pool-spent">¥{{ overview_pool.spent }}</span></div>
+            <div><span class="t-pool-legend"><i style="background:var(--t-warn)"></i>在途预占（审批表）</span><span class="t-num" id="overview-pool-reserved">¥{{ overview_pool.reserved }}</span></div>
+            <div><span class="t-pool-legend"><i style="background:var(--t-brand)"></i>可用</span><span class="t-num" id="overview-pool-available-2">¥{{ overview_pool.available }}</span></div>
           </div>
           <div class="t-pool-bar" aria-hidden="true">
             <span class="t-pool-bar-spent" id="overview-pool-bar-spent" style="width: {% widthratio overview_pool.spent overview_pool.total 100 %}%"></span>
@@ -117,6 +129,6 @@
 {% if show_overview_module %}
 <script src="{% static 'vendor/echarts-5.5.1.min.js' %}" defer></script>
 <script src="{% static 'core/switch-panels.js' %}?v=20261201-4" defer></script>
-<script src="{% static 'core/dashboard.js' %}?v=20261202-1" defer></script>
+<script src="{% static 'core/dashboard.js' %}?v=20261211-1" defer></script>
 {% endif %}
 {% endblock %}

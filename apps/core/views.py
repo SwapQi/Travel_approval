@@ -139,6 +139,20 @@ def _empty_trend() -> dict:
     }
 
 
+def _greeting() -> str:
+    """按北京时间返回问候语，仅用于工作台标题。"""
+    hour = timezone.localtime().hour
+    if hour < 6:
+        return "夜深了"
+    if hour < 11:
+        return "早上好"
+    if hour < 14:
+        return "中午好"
+    if hour < 18:
+        return "下午好"
+    return "晚上好"
+
+
 @login_required
 def home(request):
     from apps.budget.api import pool_overview
@@ -224,6 +238,7 @@ def home(request):
         "signed_count": signed_count,
         "month_progress": report_progress(user=user),
         "today": timezone.localdate(),
+        "greeting": _greeting(),
         "show_overview_module": True,
         "can_open_overview": all_scope,
         "overview_scope": overview_scope,
