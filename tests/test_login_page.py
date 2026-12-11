@@ -4,50 +4,38 @@ import pytest
 from django.urls import reverse
 
 from apps.core.models import User
-from apps.core.views import season_for_month
 
 pytestmark = pytest.mark.django_db
 
-MONTH_SEASONS = {
-    1: "winter",
-    2: "winter",
-    3: "spring",
-    4: "spring",
-    5: "spring",
-    6: "summer",
-    7: "summer",
-    8: "summer",
-    9: "autumn",
-    10: "autumn",
-    11: "autumn",
-    12: "winter",
-}
 
-
-@pytest.mark.parametrize(("month", "season"), MONTH_SEASONS.items())
-def test_season_for_month(month, season):
-    assert season_for_month(month) == season
-
-
-@pytest.mark.parametrize(("month", "season"), MONTH_SEASONS.items())
-def test_login_page_matches_season_and_shows_full_date(client, monkeypatch, month, season):
-    fixed = date(2026, month, 15)
+def test_login_page_uses_new_background_and_beijing_date(client, monkeypatch):
+    fixed = date(2026, 12, 10)
     monkeypatch.setattr("apps.core.views.timezone.localdate", lambda: fixed)
 
     response = client.get(reverse("core:login"))
 
     assert response.status_code == 200
     html = response.content.decode()
-    assert f'data-season="{season}"' in html
-    assert f"core/login/{season}.png" in html
+    assert "core/ui/login-background.webp" in html
+    assert "core/ui/login-background-1024.webp" in html
     assert f"{fixed.year}年{fixed.month}月{fixed.day}日" in html
     assert f'datetime="{fixed.isoformat()}"' in html
-    for other in set(MONTH_SEASONS.values()) - {season}:
-        assert f"core/login/{other}.png" not in html
-    # 左侧只保留一张季节图，不再叠加品牌与文案。
-    assert "t-login-brand" not in html
-    assert "t-login-copy" not in html
-    assert "t-login-chip" not in html
+    assert "星期四" in html
+    # 旧四季背景与左右分栏结构已移除。
+    assert "core/login/" not in html
+    assert "t-login-visual" not in html
+
+
+def test_login_page_only_offers_employee_password_login(client):
+    response = client.get(reverse("core:login"))
+
+    assert response.status_code == 200
+    html = response.content.decode()
+    assert "工号登录" in html
+    # README 要求：仅工号密码、显示密码、初始密码提示和时间，删除宣传语与其他登录方式。
+    assert "首次登录后需修改初始密码" in html
+    for removed in ("SSO", "微信", "二维码", "企业账号", "使用管理员分配的工号"):
+        assert removed not in html
 
 
 def test_login_page_is_self_contained_and_responsive(client):
@@ -56,11 +44,15 @@ def test_login_page_is_self_contained_and_responsive(client):
     assert response.status_code == 200
     html = response.content.decode()
     assert 'name="viewport"' in html
+    assert "core/tokens.css" in html
     assert "core/login.css" in html
     assert "core/login.js" in html
     assert 'rel="preload"' in html
+    assert "t-login-card" in html
+    assert "t-login-panel" in html
     assert "t-login-date" in html
     assert "t-login-submit" in html
+    assert 'data-password-toggle="id_password"' in html
 
 
 def test_invalid_login_keeps_redesigned_layout(client):
@@ -86,7 +78,14 @@ def test_login_success_redirects_to_home(client):
     assert response.url == reverse("core:home")
 
 
-@pytest.mark.parametrize("season", ["spring", "summer", "autumn", "winter"])
-def test_season_image_assets_exist(season, settings):
-    path = settings.BASE_DIR / "apps/core/static/core/login" / f"{season}.png"
+@pytest.mark.parametrize(
+    "asset",
+    [
+        "core/ui/login-background.webp",
+        "core/ui/login-background-1024.webp",
+        "core/ui/petal.svg",
+    ],
+)
+def test_login_static_assets_exist(asset, settings):
+    path = settings.BASE_DIR / "apps/core/static" / asset
     assert path.is_file()

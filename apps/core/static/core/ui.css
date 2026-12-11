@@ -1,0 +1,77 @@
+/* 公共 UI 组件层：按钮、输入框、弹窗的统一外观。
+   只引用 tokens.css 变量，不写死色值；B、C 可直接复用。 */
+
+/* 按钮：统一圆角、字重与过渡，主操作沿用品牌蓝 */
+.btn {
+  border-radius: var(--t-radius-field);
+  font-weight: 600;
+  transition: background-color 160ms ease, border-color 160ms ease,
+    box-shadow 160ms ease, transform 160ms ease;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--t-brand);
+  --bs-btn-border-color: var(--t-brand);
+  --bs-btn-hover-bg: var(--t-brand-hover);
+  --bs-btn-hover-border-color: var(--t-brand-hover);
+  --bs-btn-active-bg: var(--t-brand-hover);
+  --bs-btn-active-border-color: var(--t-brand-hover);
+  --bs-btn-disabled-bg: var(--t-brand);
+  --bs-btn-disabled-border-color: var(--t-brand);
+  box-shadow: 0 6px 16px -6px rgba(var(--t-brand-rgb), 0.55);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 10px 22px -8px rgba(var(--t-brand-rgb), 0.6);
+}
+
+.btn-sm {
+  border-radius: var(--t-radius-sm);
+}
+
+/* 输入框：字段圆角、聚焦环统一，手机字号在 tokens.css 中已提升到 16px */
+.form-control,
+.form-select {
+  border-color: var(--t-border);
+  border-radius: var(--t-radius-field);
+  background-color: var(--t-surface);
+  color: var(--t-text-1);
+}
+
+.form-control::placeholder {
+  color: var(--t-text-3);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--t-brand);
+  box-shadow: 0 0 0 4px rgba(var(--t-brand-rgb), 0.14);
+}
+
+/* 弹窗：圆角、描边与投影统一 */
+.modal-content {
+  border: 1px solid var(--t-border);
+  border-radius: var(--t-radius-lg);
+  box-shadow: var(--t-shadow-panel);
+}
+
+.modal-header {
+  border-bottom-color: var(--t-border-weak);
+}
+
+.modal-footer {
+  border-top-color: var(--t-border-weak);
+}
+
+.modal-title {
+  color: var(--t-text-1);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .form-control,
+  .form-select {
+    transition: none;
+  }
+}

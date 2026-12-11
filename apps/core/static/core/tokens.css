@@ -4,19 +4,21 @@
   --t-surface: #fff;
   --t-field-pad: 8px;
   /* 画布与品牌 */
-  --t-canvas: #f1f5f9;
-  --t-brand-dark: #1e293b;
-  --t-brand: #3b82f6;
+  --t-canvas: #eff3f8;
+  --t-brand-dark: #172b4d;
+  --t-brand: #2563eb;
   --t-brand-hover: #1d4ed8;
   --t-brand-soft: #eff6ff;
+  --t-brand-rgb: 37, 99, 235;
+  --t-gradient-brand: linear-gradient(135deg, #2563eb 0%, #4f8ef7 100%);
 
   /* 文字与边框 */
-  --t-text-1: #1e293b;
-  --t-text-2: #64748b;
-  --t-text-3: #94a3b8;
+  --t-text-1: #172b4d;
+  --t-text-2: #52647d;
+  --t-text-3: #8a99ad;
   --t-text-4: #cbd5e1;
-  --t-border: #e2e8f0;
-  --t-border-weak: #f3f4f6;
+  --t-border: #dce4ef;
+  --t-border-weak: #eef2f8;
 
   /* 状态色（前景 / 背景） */
   --t-ok: #059669;      --t-ok-bg: #ecfdf5;
@@ -26,7 +28,7 @@
   --t-neutral: #6b7280; --t-neutral-bg: #f3f4f6;
 
   /* 图表色板（按系列顺序使用） */
-  --t-chart-1: #3b82f6;
+  --t-chart-1: #2563eb;
   --t-chart-2: #10b981;
   --t-chart-3: #f59e0b;
   --t-chart-4: #8b5cf6;
@@ -37,16 +39,26 @@
   --t-radius-sm: 8px;
   --t-radius-md: 12px;
   --t-radius-lg: 16px;
+  --t-radius-xl: 20px;
+  --t-radius-field: 10px;
+  --t-gap: 16px;
   --t-page-pad: 24px;
   --t-card-pad: 20px;
-  --t-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --t-shadow-card: 0 1px 2px rgba(23, 43, 77, 0.05);
+  --t-shadow-float: 0 10px 24px -8px rgba(23, 43, 77, 0.18);
+  --t-shadow-panel: 0 30px 70px -24px rgba(23, 43, 77, 0.38);
+
+  /* 磨砂面（登录卡片、浮层） */
+  --t-glass-bg: rgba(255, 255, 255, 0.88);
+  --t-glass-border: rgba(255, 255, 255, 0.7);
+  --t-glass-blur: 18px;
 
   --t-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
 
   /* 覆盖 Bootstrap 变量 */
   --bs-primary: var(--t-brand);
-  --bs-primary-rgb: 59, 130, 246;
+  --bs-primary-rgb: 37, 99, 235;
   --bs-link-color: var(--t-brand);
   --bs-link-hover-color: var(--t-brand-hover);
   --bs-body-bg: var(--t-canvas);

@@ -3,93 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1e293b">
+  <meta name="theme-color" content="#dfeafb">
   <title>登录 · 差旅审批</title>
-  <link rel="preload" as="image" href="{{ season_image }}" fetchpriority="high">
-  <link rel="stylesheet" href="{% static 'core/tokens.css' %}?v=20261201-7">
-  <link rel="stylesheet" href="{% static 'core/login.css' %}?v=20261206-2">
+  <link rel="preload" as="image" href="{{ login_background }}" imagesrcset="{{ login_background_small }} 1024w, {{ login_background }} 2048w" imagesizes="100vw" fetchpriority="high">
+  <link rel="stylesheet" href="{% static 'core/tokens.css' %}?v=20261211-1">
+  <link rel="stylesheet" href="{% static 'core/login.css' %}?v=20261211-1">
 </head>
-<body class="t-login" data-season="{{ season_key }}">
-  <div class="t-login-backdrop" aria-hidden="true">
-    <img src="{{ season_image }}" alt="" fetchpriority="low" decoding="async">
-  </div>
+<body class="t-login">
+  {% include "core/login/_backdrop.html" %}
+  {% include "core/login/_petals.html" %}
 
-  <main class="t-login-frame" id="login-frame">
-    <button class="t-login-close" type="button" data-login-close aria-label="关闭登录窗口">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M6 6l12 12M18 6L6 18"></path>
-      </svg>
-    </button>
-
-    <section class="t-login-visual" aria-label="季节主题图片">
-      <img src="{{ season_image }}" alt="{{ alt }}" fetchpriority="high" decoding="async">
-    </section>
-
-    <section class="t-login-panel">
-      <div class="t-login-body">
-        <div class="t-login-form-wrap">
-          <p class="t-login-eyebrow">差旅协同 · 内部系统</p>
-          <h1>登录差旅审批</h1>
-          <p class="t-login-subtitle">请使用管理员分配的工号登录，继续处理你的差旅事务。</p>
-
-          <form method="post" class="t-login-form">
-            {% csrf_token %}
-            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-            {% if form.non_field_errors %}
-            <div class="t-login-alert" role="alert" aria-live="polite">
-              {% for error in form.non_field_errors %}<span>{{ error }}</span>{% endfor %}
-            </div>
-            {% endif %}
-
-            <div class="t-login-field">
-              <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
-              <div class="t-login-input">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="8" r="4"></circle>
-                  <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path>
-                </svg>
-                {{ form.username }}
-              </div>
-              {% for error in form.username.errors %}<p class="t-login-field-error">{{ error }}</p>{% endfor %}
-            </div>
-
-            <div class="t-login-field t-login-field-password">
-              <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
-              <div class="t-login-input">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="4" y="10" width="16" height="11" rx="3"></rect>
-                  <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
-                </svg>
-                {{ form.password }}
-                <button class="t-login-reveal" type="button" data-password-toggle="{{ form.password.id_for_label }}" aria-label="显示密码" aria-pressed="false">显示</button>
-              </div>
-              {% for error in form.password.errors %}<p class="t-login-field-error">{{ error }}</p>{% endfor %}
-            </div>
-
-            <button class="t-login-submit" type="submit">
-              登录
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6"></path>
-              </svg>
-            </button>
-          </form>
-
-          <p class="t-login-hint">首次登录后需修改初始密码 · 忘记密码请联系系统管理员</p>
-        </div>
-      </div>
-      <footer class="t-login-panel-footer">
-        <span class="t-login-date" aria-label="当前日期">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="5" width="18" height="16" rx="3"></rect>
-            <path d="M8 3v4M16 3v4M3 10h18"></path>
-          </svg>
-          <time datetime="{{ login_date|date:'Y-m-d' }}">{{ login_date|date:"Y年n月j日" }}</time>
-          <em>{{ login_date|date:"l" }}</em>
-        </span>
-        <span>维保事业部 · 差旅协同管理平台</span>
-      </footer>
-    </section>
+  <main class="t-login-card" id="login-frame">
+    {% include "core/login/_brand.html" %}
+    {% include "core/login/_form.html" %}
   </main>
-  <script src="{% static 'core/login.js' %}?v=20261202-1" defer></script>
+
+  <script src="{% static 'core/login.js' %}?v=20261211-1" defer></script>
 </body>
 </html>
