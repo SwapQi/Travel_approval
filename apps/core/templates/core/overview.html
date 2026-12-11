@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}事业部总览 · 维保差旅{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'core/dashboard.css' %}?v=20261201-4">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/dashboard.css' %}?v=20261212b">{% endblock %}
 {% block content %}
 <div class="t-page-fill">
 <nav class="t-dashboard-breadcrumb" aria-label="面包屑"><a href="{% url 'core:home' %}">工作空间</a><span>›</span><span>事业部总览</span></nav>
@@ -23,10 +23,10 @@
 <p class="t-dashboard-scope">统计月份按单据申请提交月份筛选，范围为全部已提交且未取消的单据（不含草稿与已取消）。</p>
 
 <div class="t-dashboard-metrics t-dashboard-metrics-overview" aria-label="事业部总览指标">
-  <div class="t-dashboard-metric"><span>本月差旅支出</span><strong>¥{{ finance.kpis.estimate_label }}</strong><small>{{ finance.month_label }} · 预估，不含 EAS 实际报销</small></div>
-  <div class="t-dashboard-metric"><span>本月出差人次</span><strong>{{ finance.kpis.travelers }}</strong><small>人次 · 按人员清单累计</small></div>
-  <div class="t-dashboard-metric"><span>本月已填申请单</span><strong>{{ month_requests }}</strong><small>单 · {{ finance.month_label }}提交</small></div>
-  <div class="t-dashboard-metric"><span>本月已填报告</span><strong>{{ month_reports }}</strong><small>份 · {{ finance.month_label }}完成填报</small></div>
+  <div class="t-dashboard-metric"><span>本月差旅支出</span><strong>¥{{ finance.kpis.estimate_label }}</strong><small>预估 · 不含 EAS 实际报销</small></div>
+  <div class="t-dashboard-metric"><span>本月出差人次</span><strong>{{ finance.kpis.travelers }}</strong><small>人次 · 按人员累计</small></div>
+  <div class="t-dashboard-metric"><span>本月已填申请单</span><strong>{{ month_requests }}</strong><small>单 · 本月提交</small></div>
+  <div class="t-dashboard-metric"><span>本月已填报告</span><strong>{{ month_reports }}</strong><small>份 · 本月完成填报</small></div>
 </div>
 
 <section class="t-card t-dashboard-card t-switch-card" aria-labelledby="overview-switch-heading">

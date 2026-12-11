@@ -1,8 +1,9 @@
 /* 工作台背景：整幅景观铺底，底部保留原设计低景。两层均为装饰层，不拦截交互、不影响滚动。 */
 .t-workbench { background: var(--t-canvas); }
 .t-workbench-backdrop { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
-.t-workbench-backdrop img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-.t-workbench-backdrop::after { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(239, 243, 248, .16) 0%, rgba(239, 243, 248, .5) 44%, rgba(239, 243, 248, .92) 100%); content: ""; }
+/* 宽度跟随视口、高度按原图比例自适应：只等比缩小，不放大位图，避免高窄视口下被 cover 拉伸发糊。 */
+.t-workbench-backdrop img { display: block; width: 100%; height: auto; object-position: center top; }
+.t-workbench-backdrop::after { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(239, 243, 248, 0) 0%, rgba(239, 243, 248, .24) 42%, rgba(239, 243, 248, .88) 100%); content: ""; }
 .t-workbench-landscape { position: fixed; right: 0; bottom: 0; left: 0; z-index: -1; max-height: 132px; overflow: hidden; opacity: .9; pointer-events: none; }
 .t-workbench-landscape img { display: block; width: 100%; height: auto; }
 
@@ -18,17 +19,16 @@
 .t-dashboard-scope { margin: 0 0 16px; color: var(--t-text-2); font-size: 12px; }
 .t-dashboard-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--t-gap); margin-bottom: 20px; }
 .t-dashboard-metric { min-width: 0; padding: 20px 22px; border: 1px solid var(--t-border-weak); border-radius: var(--t-radius-md); background: var(--t-surface); box-shadow: var(--t-shadow-card); }
-.t-dashboard-metric > span { display: block; color: var(--t-text-2); font-size: 13px; font-weight: 500; }
-.t-dashboard-metric strong { display: block; margin: 10px 0 6px; overflow-wrap: anywhere; font-size: clamp(24px, 2vw, 32px); font-variant-numeric: tabular-nums; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
+.t-dashboard-metric > span { display: block; overflow: hidden; color: var(--t-text-2); font-size: 12px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.t-dashboard-metric strong { display: block; margin: 10px 0 6px; overflow: hidden; font-size: clamp(22px, 1.9vw, 30px); font-variant-numeric: tabular-nums; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
 .t-dashboard-metric .t-dashboard-unavailable { font-size: 20px; color: var(--t-text-2); }
-.t-dashboard-metric small { display: block; color: var(--t-text-3); font-size: 11px; }
+.t-dashboard-metric small { display: block; overflow: hidden; color: var(--t-text-3); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .t-dashboard-metrics-overview { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 /* 个人工作台四张指标：白卡集中在页面上方，数值放大。 */
 .t-dashboard-metrics-personal { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .t-dashboard-metrics-personal .t-dashboard-metric { padding: 22px 24px 20px; }
-.t-dashboard-metrics-personal .t-dashboard-metric > span { font-size: 13px; font-weight: 500; }
-.t-dashboard-metrics-personal .t-dashboard-metric strong { margin: 10px 0 8px; font-size: clamp(26px, 2.2vw, 34px); font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
-.t-dashboard-metrics-personal .t-dashboard-metric small { font-size: 12px; }
+.t-dashboard-metrics-personal .t-dashboard-metric strong { margin: 10px 0 8px; font-size: clamp(24px, 2vw, 32px); font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+.t-dashboard-metrics-personal .t-dashboard-metric small { font-size: 11px; }
 .t-dashboard-metrics-personal .t-dashboard-unavailable { font-size: 26px; }
 .t-dashboard-trend { width: 100%; flex: 1 1 auto; min-height: 240px; }
 .t-dashboard-head-actions select.t-dashboard-date { width: auto; }
