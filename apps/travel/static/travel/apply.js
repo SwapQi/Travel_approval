@@ -375,9 +375,12 @@
       const template = document.getElementById(`${kind}-template`);
       const tbody = document.createElement("tbody");
       tbody.innerHTML = template.innerHTML.replaceAll("__prefix__", total.value);
-      document.getElementById(`${kind}-rows`).append(tbody.firstElementChild);
+      const row = tbody.firstElementChild;
+      document.getElementById(`${kind}-rows`).append(row);
       total.value = Number(total.value) + 1;
       setupPickers();
+      // 新增行的城市选择器需单独增强，否则会退回原生下拉显示「选择城市」。
+      window.CityPicker?.setupAll(row);
       refresh();
       if (kind === "itinerary") scheduleTrafficEstimate();
     }
