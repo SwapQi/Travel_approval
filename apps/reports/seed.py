@@ -2,6 +2,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.core.api import (
+    City,
     Itinerary,
     Status,
     Traveler,
@@ -32,7 +33,13 @@ def seed_demo(users: dict | None = None) -> None:
         ends_on=today,
         objectives="演示任务",
     )
-    Itinerary.objects.create(request=req, starts_on=today, ends_on=today, city="演示城市")
+    Itinerary.objects.create(
+        request=req,
+        starts_on=today,
+        ends_on=today,
+        from_city=City.objects.get_or_create(name="演示城市")[0],
+        to_city=City.objects.get_or_create(name="演示城市")[0],
+    )
     for suffix in ("TRAVELER-1", "TRAVELER-2"):
         user = users[suffix]
         Traveler.objects.create(

@@ -14,6 +14,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.core.api import (
+    City,
     Department,
     Itinerary,
     Status,
@@ -148,8 +149,13 @@ def seed_demo(users: dict) -> None:
                 traffic_fee=Decimal(traffic),
                 submitted_at=datetime(month.year, month.month, 10, 9, tzinfo=TZ),
             )
+            demo_city = City.objects.get_or_create(name=city)[0]
             Itinerary.objects.create(
-                request=req, starts_on=starts_on, ends_on=req.ends_on, city=city
+                request=req,
+                starts_on=starts_on,
+                ends_on=req.ends_on,
+                from_city=demo_city,
+                to_city=demo_city,
             )
             for traveler_key in traveler_keys:
                 person = people[traveler_key]

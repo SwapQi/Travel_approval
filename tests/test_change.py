@@ -4,12 +4,14 @@ import pytest
 from django.core.exceptions import PermissionDenied
 from django.urls import reverse
 
-from apps.budget.models import MajorCity, TravelStandard
+from apps.budget.models import TravelStandard
 from apps.core.api import (
     AlreadyHandled,
     BusinessRuleError,
+    City,
     Itinerary,
     Status,
+    TravelRequest,
     User,
     WorkflowMode,
     withdraw_request,
@@ -24,13 +26,18 @@ CONTENT = {"location": "测试地点", "matters": "完成测试任务", "eas_amo
 
 
 def add_itinerary(req):
+    city = City.objects.get_or_create(name="北京")[0]
+    # 已审批单据的出发城市走变更流程修改，测试里直接写入以构造基准数据。
+    TravelRequest.objects.filter(pk=req.pk).update(departure_city=city)
+    req.departure_city = city
     Itinerary.objects.bulk_create(
         [
             Itinerary(
                 request=req,
                 starts_on=req.starts_on,
                 ends_on=req.ends_on,
-                city="北京",
+                from_city=city,
+                to_city=city,
                 task="现场工作",
             )
         ]
@@ -48,6 +55,7 @@ def change_payload(req, *, existing, new_users=(), action="submit-change"):
     values = {
         "contact_name": "出差联系人",
         "contact_phone": "13800138000",
+        "departure_city": str(req.departure_city_id),
         "travel_type": str(req.travel_type_id),
         "starts_on": req.starts_on.isoformat(),
         "ends_on": req.ends_on.isoformat(),
@@ -68,7 +76,8 @@ def change_payload(req, *, existing, new_users=(), action="submit-change"):
     }
     for index, segment in enumerate(itineraries):
         values[f"itineraries-{index}-id"] = str(segment.pk)
-        values[f"itineraries-{index}-city"] = segment.city
+        values[f"itineraries-{index}-from_city"] = str(segment.from_city_id)
+        values[f"itineraries-{index}-to_city"] = str(segment.to_city_id)
         values[f"itineraries-{index}-starts_on"] = segment.starts_on.isoformat()
         values[f"itineraries-{index}-ends_on"] = segment.ends_on.isoformat()
         values[f"itineraries-{index}-task"] = segment.task
@@ -130,7 +139,7 @@ def test_change_with_budget_increase_restarts_approval(factory, client):
         city_category="MAJOR",
         defaults={"daily_rate": "100.00", "long_stay_rate": "100.00"},
     )
-    MajorCity.objects.create(name="北京")
+    City.objects.update_or_create(name="北京", defaults={"is_major": True})
     third = User.objects.create(
         username="TEST-THIRD",
         display_name="TEST-THIRD",

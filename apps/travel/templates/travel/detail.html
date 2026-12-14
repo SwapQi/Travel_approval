@@ -69,7 +69,7 @@
     {% for it in req.itineraries.all %}
     <article class="t-travel-itinerary">
       <time>{{ it.starts_on|date:"Y/m/d" }} — {{ it.ends_on|date:"Y/m/d" }}</time>
-      <strong>{{ it.city }}</strong>
+      <strong>{{ it.from_city }} → {{ it.to_city }}</strong>
       <p>{{ it.task|default:"未填写单项行程任务"|linebreaksbr }}</p>
     </article>
     {% endfor %}

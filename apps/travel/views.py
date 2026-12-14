@@ -1,5 +1,6 @@
 """travel 视图层 —— 贺皇（开发人员2）负责。"""
 
+import json
 from datetime import date
 from urllib.parse import quote, urlparse
 
@@ -13,12 +14,14 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
 
 from apps.budget.api import estimate, panel_context
 from apps.core.api import (
     AlreadyHandled,
     BusinessRuleError,
+    City,
     CostApproval,
     InvalidTransition,
     Itinerary,
@@ -74,6 +77,7 @@ from .services import (
     submit,
     submit_change,
 )
+from .traffic import estimate_round_trip
 
 
 def _page_context(page):
@@ -208,6 +212,7 @@ def _application_form(request, req=None, *, change=False):
             "traveler_forms": traveler_forms,
             "type_options": type_options,
             "project_options": list(ProjectReference.objects.values("project_no", "project_name")),
+            "traffic_estimate_url": reverse("travel:traffic-fee-estimate"),
             "req": req if not req._state.adding else None,
             "change": change,
             # 牵头人仅看本单预估，不展示部门余额。
@@ -226,6 +231,62 @@ def traveler_search(request):
     ):
         raise PermissionDenied
     return JsonResponse({"results": traveler_candidates(request.GET.get("q", ""))})
+
+
+@login_required
+@require_POST
+def traffic_fee_estimate(request):
+    """按行程即时试算 1 人往返交通费，供审批单前端自动填入。
+
+    请求体为 JSON：``departure_city`` 为出发城市主键，``rows`` 为行程数组，
+    每项含 ``from_city``/``to_city``（城市主键）与 ``starts_on``/``ends_on``。
+    任一条件不满足（缺城市、日期已过、取价失败）时返回 ``ok=False`` 与说明，
+    前端保留人工/上次金额。
+    """
+    if (
+        not request.user.is_active
+        or not request.user.department_id
+        or not request.user.department.in_scope
+    ):
+        raise PermissionDenied
+    try:
+        payload = json.loads(request.body or b"{}")
+    except json.JSONDecodeError:
+        return JsonResponse({"ok": False, "total": "0.00", "legs": [], "error": "请求格式错误"})
+    today = timezone.localdate()
+    city_map = {str(city.pk): city for city in City.objects.filter(active=True)}
+    rows = []
+    for item in payload.get("rows") or []:
+        try:
+            from_city = city_map[str(item.get("from_city"))]
+            to_city = city_map[str(item.get("to_city"))]
+        except KeyError:
+            return JsonResponse(
+                {"ok": False, "total": "0.00", "legs": [], "error": "请先选择行程城市"}
+            )
+        start = parse_date(str(item.get("starts_on") or ""))
+        end = parse_date(str(item.get("ends_on") or "")) or start
+        if not start or not end:
+            return JsonResponse(
+                {"ok": False, "total": "0.00", "legs": [], "error": "请先填写行程日期"}
+            )
+        if start < today or end < today:
+            return JsonResponse(
+                {"ok": False, "total": "0.00", "legs": [], "error": "行程日期不能早于今天"}
+            )
+        rows.append(
+            {"from_city": from_city, "to_city": to_city, "starts_on": start, "ends_on": end}
+        )
+    departure = city_map.get(str(payload.get("departure_city") or ""))
+    result = estimate_round_trip(departure, rows)
+    return JsonResponse(
+        {
+            "ok": result["ok"],
+            "total": str(result["total"]),
+            "legs": result["legs"],
+            "error": result["error"],
+        }
+    )
 
 
 @login_required

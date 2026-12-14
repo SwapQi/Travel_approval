@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from .enums import Relation, RoleCode, Section, Status
 from .models import (
+    City,
     CostApproval,
     Department,
     Itinerary,
@@ -256,6 +257,39 @@ def reviewer_candidates(query: str, limit: int = 20) -> list[dict]:
     ]
 
 
+def city_candidates(query: str, limit: int = 20) -> list[dict]:
+    """城市候选：名称/拼音/简拼模糊匹配，名称前缀命中优先，主要城市其次。
+
+    查询为空时按主要城市优先返回默认候选，供点击输入框直接展开。
+    """
+    keyword = (query or "").strip()
+    base = City.objects.filter(active=True)
+    if keyword:
+        queryset = (
+            base.filter(
+                Q(name__icontains=keyword)
+                | Q(pinyin__icontains=keyword.lower())
+                | Q(py_short__icontains=keyword.lower())
+            )
+            .annotate(
+                exact_name=Case(When(name__istartswith=keyword, then=Value(1)), default=Value(0))
+            )
+            .order_by("-exact_name", "-is_major", "name")[:limit]
+        )
+    else:
+        queryset = base.order_by("-is_major", "name")[:limit]
+    return [
+        {
+            "pk": str(city.pk),
+            "name": city.name,
+            "pinyin": city.pinyin,
+            "is_major": city.is_major,
+            "label": " · ".join(part for part in (city.name, city.pinyin) if part),
+        }
+        for city in queryset
+    ]
+
+
 def closed_requests(month: date) -> QuerySet[TravelRequest]:
     """按上海时区闭环月份查询单据，月份必须为每月首日。"""
     if not isinstance(month, date) or month.day != 1:
@@ -283,12 +317,17 @@ def request_context(req: TravelRequest, user: User) -> dict:
             "travel_type": req.travel_type.name,
             "starts_on": req.starts_on,
             "ends_on": req.ends_on,
+            "departure_city": (req.departure_city.name if req.departure_city_id else None),
             "project_name": req.project_name,
             "project_no": req.project_no,
             "task_source": req.task_source,
             "objectives": req.objectives,
             "plan": req.plan,
-            "itineraries": list(req.itineraries.values("starts_on", "ends_on", "city", "task")),
+            "itineraries": list(
+                req.itineraries.values(
+                    "starts_on", "ends_on", "from_city__name", "to_city__name", "task"
+                )
+            ),
             "travelers": list(
                 req.travelers.filter(removed_at__isnull=True).values(
                     "name", "employee_code", "assignment"

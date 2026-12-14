@@ -19,6 +19,12 @@ from apps.core.api import (
 from apps.reports.api import dispatch
 
 
+@pytest.fixture(autouse=True)
+def _disable_live_traffic(settings):
+    """测试默认关闭 12306 取价，避免联网与超时；需要时在用例内覆盖。"""
+    settings.TRAFFIC_FEE_ENABLED = False
+
+
 @pytest.fixture
 def factory(db):
     def create(mode=WorkflowMode.CHECK_ONLY, overlap=True, count=2, approved=True):

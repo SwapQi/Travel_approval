@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}预算管理 · 维保差旅{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'budget/budget.css' %}?v=20261203-2">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'budget/budget.css' %}?v=20261214-1">{% endblock %}
 {% block content %}
 <div class="t-page-fill">
 {% include "components/page-header.html" with title="预算管理" subtitle="维护费用池预算与预警线、城市费用标准与餐补、主要城市；所有调整写入操作记录。" %}
@@ -115,13 +115,18 @@
           <div><h2>主要城市</h2><p>名单外城市按「其他城市」标准计算；匹配时忽略末尾「市」。</p></div>
         </div>
       </div>
-      <form class="t-budget-add" method="post">
+      <form class="t-budget-add" method="post" data-city-search-url="{% url 'core:city-search' %}">
         {% csrf_token %}
         <input type="hidden" name="action" value="city-add">
         <div class="t-admin-field">
-          <label for="{{ city_form.name.id_for_label }}">新增城市</label>
-          {{ city_form.name }}
-          {{ city_form.name.errors }}
+          <label for="{{ city_form.city.id_for_label }}">新增城市</label>
+          <div data-city-picker>
+            {{ city_form.city }}
+            <input type="text" class="t-city-search" data-city-search placeholder="搜索城市（名称 / 拼音）" autocomplete="off" aria-label="搜索城市">
+            <div class="t-city-menu" data-city-menu hidden></div>
+          </div>
+          {{ city_form.city.errors }}
+          <small>从统一城市表中选择，标记为主要（一线）城市。</small>
         </div>
         <button class="btn btn-outline-secondary" type="submit">添加</button>
       </form>
@@ -165,6 +170,7 @@
 </div>
 {% endblock %}
 {% block extra_js %}
+<script src="{% static 'core/city-picker.js' %}?v=20261214-1" defer></script>
 <script src="{% static 'core/switch-panels.js' %}?v=20261201-4" defer></script>
 {% endblock %}
 {% block rail %}

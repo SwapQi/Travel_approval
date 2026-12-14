@@ -8,6 +8,7 @@ import pytest
 from django.urls import reverse
 
 from apps.core.api import (
+    City,
     Department,
     Itinerary,
     Role,
@@ -59,8 +60,13 @@ def make_request(
         project_name=project_name,
         submitted_at=submitted_at,
     )
+    city = City.objects.get_or_create(name="测试城市")[0]
     Itinerary.objects.create(
-        request=req, starts_on=req.starts_on, ends_on=req.ends_on, city="测试城市"
+        request=req,
+        starts_on=req.starts_on,
+        ends_on=req.ends_on,
+        from_city=city,
+        to_city=city,
     )
     for person in travelers:
         Traveler.objects.create(

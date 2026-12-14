@@ -1,4 +1,4 @@
-"""预算域模型：费用标准、主要城市、部门费用池与操作留痕。"""
+"""预算域模型：费用标准、部门费用池与操作留痕。"""
 
 from decimal import Decimal
 
@@ -10,21 +10,6 @@ from apps.core.api import TravelLevel
 class CityCategory(models.TextChoices):
     MAJOR = "MAJOR", "主要城市"
     OTHER = "OTHER", "其他城市"
-
-
-class MajorCity(models.Model):
-    """主要城市名单；匹配时忽略末尾「市」。"""
-
-    name = models.CharField(max_length=60, unique=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["name"]
-        verbose_name = "主要城市"
-        verbose_name_plural = "主要城市"
-
-    def __str__(self):
-        return self.name
 
 
 class TravelStandard(models.Model):

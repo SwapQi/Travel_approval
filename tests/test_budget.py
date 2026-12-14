@@ -4,8 +4,8 @@ import pytest
 from django.urls import reverse
 
 from apps.budget.api import can_manage_budget, estimate, release, reserve, settle
-from apps.budget.models import BudgetAudit, BudgetPool, MajorCity, MealAllowance, TravelStandard
-from apps.core.api import Itinerary, Role, RoleCode, Status, User, transition
+from apps.budget.models import BudgetAudit, BudgetPool, MealAllowance, TravelStandard
+from apps.core.api import City, Itinerary, Role, RoleCode, Status, User, transition
 from apps.reports.api import dispatch, sign, submit_report
 
 
@@ -25,11 +25,13 @@ def add_standard(level, category, daily, long_stay="120.00"):
 def add_segment(req, days, city="北京"):
     from datetime import timedelta
 
+    city_obj = City.objects.get_or_create(name=city)[0]
     return Itinerary.objects.create(
         request=req,
         starts_on=req.starts_on,
         ends_on=req.starts_on + timedelta(days=days - 1),
-        city=city,
+        from_city=city_obj,
+        to_city=city_obj,
         task="现场工作",
     )
 
@@ -40,7 +42,7 @@ def test_estimate_uses_segmented_days_for_major_city(factory):
     data.travelers[0].travel_level = "A"
     data.travelers[0].save(update_fields=["travel_level"])
     add_standard("A", "MAJOR", "550.00", "140.00")
-    MajorCity.objects.create(name="北京")
+    City.objects.update_or_create(name="北京", defaults={"is_major": True})
 
     add_segment(data.req, 15)
     # 15 天住宿标准 8250 + 餐补 15 × 120。
@@ -62,7 +64,7 @@ def test_estimate_matches_major_city_with_trailing_shi(factory):
     data.travelers[0].save(update_fields=["travel_level"])
     add_standard("C", "MAJOR", "300.00")
     add_standard("C", "OTHER", "250.00")
-    MajorCity.objects.create(name="北京市")
+    City.objects.update_or_create(name="北京市", defaults={"is_major": True})
     add_segment(data.req, 1, city="北京")
 
     assert estimate(data.req) == Decimal("420.00")

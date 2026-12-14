@@ -32,10 +32,10 @@ django.setup()
 from django.db import transaction  # noqa: E402
 
 from apps.budget.api import estimate, settle  # noqa: E402
-from apps.budget.models import BudgetPool, MajorCity, TravelStandard  # noqa: E402
+from apps.budget.models import BudgetPool, TravelStandard  # noqa: E402
 from apps.budget.seed import MAJOR_CITIES, STANDARDS  # noqa: E402
 from apps.core.api import Status  # noqa: E402
-from apps.core.models import TravelRequest  # noqa: E402
+from apps.core.models import City, TravelRequest  # noqa: E402
 from apps.reports.api import eas_total_of  # noqa: E402
 from apps.reports.models import Report, ReportStatus  # noqa: E402
 
@@ -57,12 +57,15 @@ def sync_standards() -> int:
 
 
 def sync_major_cities() -> int:
-    """把 seed 中的主要城市补齐到数据库，返回新增行数。"""
-    created_total = 0
+    """把 seed 中的主要城市标记到 City.is_major，返回新增标记行数。"""
+    marked_total = 0
     for name in MAJOR_CITIES:
-        _, created = MajorCity.objects.get_or_create(name=name)
-        created_total += 1 if created else 0
-    return created_total
+        city, _ = City.objects.get_or_create(name=name)
+        if not city.is_major:
+            city.is_major = True
+            city.save(update_fields=["is_major"])
+            marked_total += 1
+    return marked_total
 
 
 def per_traveler_base(req: TravelRequest) -> Decimal:

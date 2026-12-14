@@ -4,7 +4,7 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.core.api import Status, TravelRequest, WorkflowMode
+from apps.core.api import City, Status, TravelRequest, WorkflowMode
 from apps.travel.services import start_change
 
 
@@ -12,6 +12,7 @@ def payload(data, *, action="save"):
     return {
         "contact_name": "出差联系人",
         "contact_phone": "13800138000",
+        "departure_city": str(City.objects.get(name="北京").pk),
         "travel_type": str(data.kind.pk),
         "project_name": "试验项目",
         "project_no": "P-001",
@@ -21,7 +22,8 @@ def payload(data, *, action="save"):
         "itineraries-INITIAL_FORMS": "0",
         "itineraries-MIN_NUM_FORMS": "1",
         "itineraries-MAX_NUM_FORMS": "1000",
-        "itineraries-0-city": "北京",
+        "itineraries-0-from_city": str(City.objects.get(name="北京").pk),
+        "itineraries-0-to_city": str(City.objects.get(name="北京").pk),
         "itineraries-0-starts_on": "2026-12-01",
         "itineraries-0-ends_on": "2026-12-02",
         "itineraries-0-task": "现场工作",
@@ -48,7 +50,7 @@ def test_application_create_and_submit(client, factory):
     assert "t-travel-estimate-field" in html
     assert "t-travel-estimate-total" in html
     assert "草稿保存在服务器" not in html
-    assert html.index("出差人员") < html.index("交通费（单人预估，元）")
+    assert html.index("出差人员") < html.index("交通费（单人往返，元）")
     # 新建进入「出差任务审批表」时展示填写前须知弹窗。
     assert "application-intro-modal" in html
     assert "填写出差申请任务审批表前须知" in html
@@ -63,7 +65,8 @@ def test_application_create_and_submit(client, factory):
     # 起止日期由行程自动汇总，无需在表单单独填写。
     assert str(req.starts_on) == "2026-12-01"
     assert str(req.ends_on) == "2026-12-02"
-    assert list(req.itineraries.values_list("city", flat=True)) == ["北京"]
+    assert req.departure_city.name == "北京"
+    assert list(req.itineraries.values_list("to_city__name", flat=True)) == ["北京"]
     traveler = req.travelers.get()
     assert traveler.employee_code == data.travelers[0].username
     assert traveler.name == data.travelers[0].display_name
@@ -88,7 +91,8 @@ def test_application_edit_replaces_rows_and_rejects_other_initiator(client, fact
             "itineraries-INITIAL_FORMS": "1",
             "itineraries-0-id": str(old_stop.pk),
             "itineraries-0-DELETE": "on",
-            "itineraries-1-city": "上海",
+            "itineraries-1-from_city": str(City.objects.get(name="北京").pk),
+            "itineraries-1-to_city": str(City.objects.get(name="上海").pk),
             "itineraries-1-starts_on": "2026-12-03",
             "itineraries-1-ends_on": "2026-12-05",
             "itineraries-1-task": "现场验收",
@@ -101,7 +105,7 @@ def test_application_edit_replaces_rows_and_rejects_other_initiator(client, fact
         }
     )
     assert client.post(edit_url, values).status_code == 302
-    assert list(req.itineraries.values_list("city", flat=True)) == ["上海"]
+    assert list(req.itineraries.values_list("to_city__name", flat=True)) == ["上海"]
     assert list(req.travelers.values_list("user_id", flat=True)) == [data.travelers[1].pk]
     client.force_login(data.outsider)
     assert client.get(edit_url).status_code == 403
