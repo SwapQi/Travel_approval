@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}{{ title }} · 维保差旅{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'travel/apply.css' %}?v=20261214-1">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'travel/apply.css' %}?v=20261214-2">{% endblock %}
 
 {% block content %}
 <div class="t-page-fill t-travel-application">
@@ -89,7 +89,7 @@
     <h2 id="itinerary-heading"><span class="t-travel-section-number">02</span>行程计划</h2>
     {{ itinerary_forms.non_form_errors }}
     <div class="t-travel-table-wrap">
-      <table class="t-travel-table"><thead><tr><th scope="col">出发城市</th><th scope="col">到达城市</th><th scope="col">到达日期</th><th scope="col">离开日期</th><th scope="col">工作安排</th><th scope="col">操作</th></tr></thead>
+      <table class="t-travel-table"><thead><tr><th scope="col">出发城市</th><th scope="col">到达城市</th><th scope="col">出发日期</th><th scope="col">离开日期</th><th scope="col">工作安排</th><th scope="col">操作</th></tr></thead>
         <tbody id="itinerary-rows">
           {% for row in itinerary_forms %}
           <tr data-row>
@@ -105,17 +105,26 @@
                 <input type="text" class="t-city-search" data-city-search placeholder="搜索城市" autocomplete="off" aria-label="第 {{ forloop.counter }} 站到达城市">
                 <div class="t-city-menu" data-city-menu hidden></div>
               </div>{{ row.to_city.errors }}</td>
-            <td><label class="visually-hidden" for="{{ row.starts_on.id_for_label }}">到达日期</label>{{ row.starts_on }}{{ row.starts_on.errors }}</td>
+            <td><label class="visually-hidden" for="{{ row.starts_on.id_for_label }}">出发日期</label>{{ row.starts_on }}{{ row.starts_on.errors }}</td>
             <td><label class="visually-hidden" for="{{ row.ends_on.id_for_label }}">离开日期</label>{{ row.ends_on }}{{ row.ends_on.errors }}</td>
             <td><label class="visually-hidden" for="{{ row.task.id_for_label }}">工作安排</label>{{ row.task }}{{ row.task.errors }}</td>
             <td>{{ row.DELETE.as_hidden }}<button type="button" class="t-travel-remove" data-remove-row aria-label="移除这段行程">移除</button></td>
           </tr>
           {% endfor %}
         </tbody>
+        <tbody id="itinerary-return" class="t-travel-return" hidden>
+          <tr data-return-row>
+            <td data-return-from></td>
+            <td data-return-to></td>
+            <td data-return-date></td>
+            <td>—</td>
+            <td colspan="2"><span class="t-travel-return-tag">返程</span>系统自动补全最后一段返程，请确认行程闭环</td>
+          </tr>
+        </tbody>
       </table>
     </div>
     <button type="button" class="t-travel-add" data-add-row="itinerary">+ 添加行程</button>
-    <p class="t-travel-quiet">整单出发与返回日期按各段行程自动汇总，无需单独填写。</p>
+    <p class="t-travel-quiet">整单出发与返回日期按各段行程自动汇总；系统按末段离开日期自动补全返回出发城市的返程，请确保行程闭环。</p>
   </section>
 
   <section class="t-card t-travel-card{% if not change %} t-fill-card{% endif %}" aria-labelledby="travelers-heading">
@@ -147,7 +156,7 @@
           {{ form.traffic_fee }}{{ form.traffic_fee.errors }}
           <span class="t-traffic-status" data-traffic-status>填写行程后自动计算</span>
         </div>
-        <small>按 12306 目标日期 G 字头二等座最高票价，自动计算 1 人往返；无需人工填写。</small>
+        <small>按各段出发日期的 12306 G 字头二等座最高票价自动计算 1 人往返（返程取末段离开日期）；无需人工填写。</small>
       </div>
       <div class="t-travel-estimate-total">
         <span>本单预估费用</span>
@@ -204,7 +213,7 @@
         <input type="text" class="t-city-search" data-city-search placeholder="搜索城市" autocomplete="off" aria-label="到达城市">
         <div class="t-city-menu" data-city-menu hidden></div>
       </div></td>
-    <td><label class="visually-hidden" for="{{ itinerary_forms.empty_form.starts_on.id_for_label }}">到达日期</label>{{ itinerary_forms.empty_form.starts_on }}</td>
+    <td><label class="visually-hidden" for="{{ itinerary_forms.empty_form.starts_on.id_for_label }}">出发日期</label>{{ itinerary_forms.empty_form.starts_on }}</td>
     <td><label class="visually-hidden" for="{{ itinerary_forms.empty_form.ends_on.id_for_label }}">离开日期</label>{{ itinerary_forms.empty_form.ends_on }}</td>
     <td><label class="visually-hidden" for="{{ itinerary_forms.empty_form.task.id_for_label }}">工作安排</label>{{ itinerary_forms.empty_form.task }}</td>
     <td>{{ itinerary_forms.empty_form.DELETE.as_hidden }}<button type="button" class="t-travel-remove" data-remove-row aria-label="移除这段行程">移除</button></td>
@@ -247,4 +256,4 @@
   <p>提交审批后，可在单据详情复制编号至 EAS。</p>
 </section>
 {% endblock %}
-{% block extra_js %}<script src="{% static 'core/city-picker.js' %}?v=20261214-1" defer></script><script src="{% static 'travel/apply.js' %}?v=20261214-2" defer></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'core/city-picker.js' %}?v=20261214-1" defer></script><script src="{% static 'travel/apply.js' %}?v=20261214-3" defer></script>{% endblock %}

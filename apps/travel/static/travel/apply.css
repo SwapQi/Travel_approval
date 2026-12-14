@@ -43,6 +43,10 @@
 .t-travel-table input, .t-travel-table select { min-width: 90px; font-size: 12px; }
 .t-travel-table td:nth-last-child(2) input { min-width: 160px; }
 .t-travel-table tr[data-deleted] { display: none; }
+/* 返程行：系统按末段离开日期自动补全「末段到达城市 → 单据出发城市」，只读展示。 */
+.t-travel-return td { background: var(--t-canvas); color: var(--t-text-2); font-size: 12px; }
+.t-travel-return td[data-return-from], .t-travel-return td[data-return-to] { color: var(--t-text-1); font-weight: 500; }
+.t-travel-return-tag { margin-right: 6px; padding: 1px 6px; border-radius: 999px; background: var(--t-brand-soft); color: var(--t-brand-hover); font-size: 10px; }
 .t-travel-remove { min-width: 44px; min-height: 40px; border: 0; background: transparent; color: var(--t-text-2); font-size: 11px; }
 .t-travel-remove:hover { color: var(--t-danger); }
 .t-traveler-picker { position: relative; min-width: 170px; }
