@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}{{ title }} · 维保差旅{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'travel/apply.css' %}?v=20261214-2">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'travel/apply.css' %}?v=20261214-3">{% endblock %}
 
 {% block content %}
 <div class="t-page-fill t-travel-application">
@@ -157,6 +157,7 @@
           <span class="t-traffic-status" data-traffic-status>填写行程后自动计算</span>
         </div>
         <small>按各段出发日期的 12306 G 字头二等座最高票价自动计算 1 人往返（返程取末段离开日期）；无需人工填写。</small>
+        <small class="t-traffic-legs" data-traffic-legs hidden></small>
       </div>
       <div class="t-travel-estimate-total">
         <span>本单预估费用</span>
@@ -256,4 +257,4 @@
   <p>提交审批后，可在单据详情复制编号至 EAS。</p>
 </section>
 {% endblock %}
-{% block extra_js %}<script src="{% static 'core/city-picker.js' %}?v=20261214-1" defer></script><script src="{% static 'travel/apply.js' %}?v=20261214-3" defer></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'core/city-picker.js' %}?v=20261214-1" defer></script><script src="{% static 'travel/apply.js' %}?v=20261214-4" defer></script>{% endblock %}

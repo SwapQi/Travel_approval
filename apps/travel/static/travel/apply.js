@@ -312,8 +312,9 @@
     return rows;
   }
 
-  // ---- 返程行程展示：末段到达城市 → 单据出发城市，日期取末段离开日期，只读 ----
+  // ---- 返程行程展示 + 最后一段计费行程说明 ----
   const returnBody = document.getElementById("itinerary-return");
+  const feeLegs = document.querySelector("[data-traffic-legs]");
 
   function selectedCityLabel(select) {
     const option = select && select.selectedOptions[0];
@@ -332,6 +333,7 @@
       if (!from.value || !to.value || !start.value) return;
       rows.push({
         toPk: to.value,
+        from: selectedCityLabel(from),
         to: selectedCityLabel(to),
         start: start.value,
         end: end.value || start.value,
@@ -340,10 +342,20 @@
     const departure = form.querySelector('select[name="departure_city"]');
     if (!rows.length || !departure || !departure.value) {
       returnBody.hidden = true;
+      if (feeLegs) feeLegs.hidden = true;
       return;
     }
+    const departureName = selectedCityLabel(departure);
     const ordered = rows.sort((a, b) => a.start.localeCompare(b.start));
     const last = ordered[ordered.length - 1];
+    if (feeLegs) {
+      // 末段已回到出发城市时，最后一段计费行程就是末段本身；否则是自动补全的返程。
+      feeLegs.hidden = false;
+      feeLegs.textContent =
+        last.toPk === departure.value
+          ? `最后一段计费行程：${last.from} → ${last.to}（${last.start}）`
+          : `最后一段计费行程：${last.to} → ${departureName}（返程，${last.end}）`;
+    }
     // 末段已回到出发城市时行程本身已闭环，不再重复补返程。
     if (last.toPk === departure.value) {
       returnBody.hidden = true;
@@ -351,7 +363,7 @@
     }
     returnBody.hidden = false;
     returnBody.querySelector("[data-return-from]").textContent = last.to;
-    returnBody.querySelector("[data-return-to]").textContent = selectedCityLabel(departure);
+    returnBody.querySelector("[data-return-to]").textContent = departureName;
     returnBody.querySelector("[data-return-date]").textContent = last.end;
   }
 

@@ -71,6 +71,7 @@
 .t-travel-estimate-field label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; }
 .t-travel-estimate-field input { max-width: 100%; }
 .t-travel-estimate-field small, .t-travel-estimate-total small { display: block; margin-top: 5px; color: var(--t-text-3); font-size: 11px; line-height: 1.6; }
+.t-travel-estimate-field .t-traffic-legs { margin-top: 3px; color: var(--t-brand-hover); }
 .t-travel-estimate-total { text-align: right; }
 .t-travel-estimate-total span { display: block; color: var(--t-text-2); font-size: 12px; }
 .t-travel-estimate-total strong { display: block; margin: 4px 0 3px; color: var(--t-text-1); font-size: 24px; font-weight: 650; white-space: nowrap; }
