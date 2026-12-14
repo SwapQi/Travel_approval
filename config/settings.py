@@ -134,3 +134,9 @@ ADMIN_PATH = os.environ.get("DJANGO_ADMIN_PATH", "system-management/")
 # 预估费用 = 人数 × 城市日标准 × 天数；未配置标准时预估恒为 0，不虚构金额。
 BUDGET_DAILY_STANDARD = os.environ.get("BUDGET_DAILY_STANDARD", "0")
 BUDGET_ESTIMATE_INCLUDE_DAYS = True
+# 交通费自动计算：调用隔离运行的 mcp-server-12306 sidecar（独立 Python 环境 + HTTP），
+# Django 侧只用标准库 urllib 访问，不新增依赖。关闭或查询失败时保留人工/上次金额。
+TRAFFIC_FEE_ENABLED = os.environ.get("TRAFFIC_FEE_ENABLED", "1") == "1"
+TRAFFIC_MCP_URL = os.environ.get("TRAFFIC_MCP_URL", "http://127.0.0.1:8011/mcp")
+TRAFFIC_MCP_PROTOCOL = os.environ.get("TRAFFIC_MCP_PROTOCOL", "2025-11-25")
+TRAFFIC_MCP_TIMEOUT = int(os.environ.get("TRAFFIC_MCP_TIMEOUT", "15"))

@@ -38,6 +38,7 @@ from django.db import transaction  # noqa: E402
 from apps.budget.api import estimate  # noqa: E402
 from apps.core.api import Status, checkers_of  # noqa: E402
 from apps.core.models import (  # noqa: E402
+    City,
     CostApproval,
     Department,
     Itinerary,
@@ -219,6 +220,7 @@ def create_trip(trip: dict, traveler: User) -> TravelRequest:
         raise _Abort("该行程已存在，跳过")
 
     with transaction.atomic():
+        trip_city = City.objects.get_or_create(name=trip["city"])[0]
         req = TravelRequest(
             initiator=traveler,
             initiator_department=traveler.department,
@@ -227,6 +229,7 @@ def create_trip(trip: dict, traveler: User) -> TravelRequest:
             travel_type=travel_type,
             starts_on=trip["starts_on"],
             ends_on=trip["ends_on"],
+            departure_city=trip_city,
             project_name=trip["objectives"][:200],
             project_no="",
             task_source=trip["objectives"][:200],
@@ -240,7 +243,8 @@ def create_trip(trip: dict, traveler: User) -> TravelRequest:
             request=req,
             starts_on=trip["starts_on"],
             ends_on=trip["ends_on"],
-            city=trip["city"],
+            from_city=trip_city,
+            to_city=trip_city,
             task=trip["objectives"],
         )
         Traveler.objects.create(

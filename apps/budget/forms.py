@@ -2,7 +2,9 @@
 
 from django import forms
 
-from .models import BudgetPool, MajorCity
+from apps.core.api import City
+
+from .models import BudgetPool
 
 
 class BudgetPoolForm(forms.ModelForm):
@@ -41,14 +43,21 @@ class BudgetPoolForm(forms.ModelForm):
         return value
 
 
-class MajorCityForm(forms.ModelForm):
-    class Meta:
-        model = MajorCity
-        fields = ["name"]
-        labels = {"name": "城市名称"}
+class MajorCityForm(forms.Form):
+    """从统一城市表中挑选一个城市，打上「主要（一线）城市」标记。"""
 
-    def clean_name(self):
-        name = self.cleaned_data["name"].strip()
-        if not name:
-            raise forms.ValidationError("请填写城市名称。")
-        return name
+    city = forms.ModelChoiceField(
+        queryset=City.objects.none(),
+        label="新增城市",
+        empty_label="搜索并选择城市",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["city"].queryset = City.objects.filter(active=True, is_major=False)
+
+    def clean_city(self):
+        city = self.cleaned_data["city"]
+        if city is None:
+            raise forms.ValidationError("请选择城市。")
+        return city

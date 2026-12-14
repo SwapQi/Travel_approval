@@ -18,6 +18,7 @@ from apps.core.api import (
 from apps.reports.api import dispatch
 
 from .models import ApprovalLog, CheckTask, CheckTaskStatus
+from .traffic import apply_to_request
 
 
 def _itinerary_bounds(itinerary_forms):
@@ -93,6 +94,8 @@ def save_application(req, actor, itinerary_forms, traveler_forms, *, submit_now=
     req.starts_on, req.ends_on = _itinerary_bounds(itinerary_forms)
     req.save()
     _sync_children(req, itinerary_forms, traveler_forms)
+    # 行程与出发城市确定后自动计算 1 人往返交通费；取价失败时保留人工/上次金额。
+    apply_to_request(req)
     if submit_now:
         submit(req, actor)
     return req
@@ -135,6 +138,7 @@ def save_change(req, actor, itinerary_forms, traveler_forms):
     req.starts_on, req.ends_on = _itinerary_bounds(itinerary_forms)
     req.save()
     _sync_children(req, itinerary_forms, traveler_forms, soft_remove=True)
+    apply_to_request(req)
     if not req.travelers.filter(removed_at__isnull=True).exists():
         raise BusinessRuleError("请至少保留一名出差人员。")
     return req
@@ -155,6 +159,7 @@ def submit_change(req, actor, itinerary_forms, traveler_forms, *, reason=""):
     req.starts_on, req.ends_on = _itinerary_bounds(itinerary_forms)
     req.save()
     _sync_children(req, itinerary_forms, traveler_forms, soft_remove=True)
+    apply_to_request(req)
     if not req.travelers.filter(removed_at__isnull=True).exists():
         raise BusinessRuleError("请至少保留一名出差人员。")
 

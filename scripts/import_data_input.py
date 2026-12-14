@@ -30,6 +30,7 @@ from django.db import transaction  # noqa: E402
 
 from apps.core.api import Status, checkers_of  # noqa: E402
 from apps.core.models import (  # noqa: E402
+    City,
     Itinerary,
     Traveler,
     TravelRequest,
@@ -150,6 +151,26 @@ def build_report_content(record, req: TravelRequest) -> dict:
     }
 
 
+def _chain_itineraries(items) -> list[dict]:
+    """按开始日期串联行程：首段出发=到达，后续段出发=前段到达，城市文本转 City。"""
+    legs = []
+    previous_city = None
+    for item in sorted(items, key=lambda it: it["starts_on"]):
+        to_city = City.objects.get_or_create(name=item["city"] or "出差地")[0]
+        from_city = previous_city or to_city
+        legs.append(
+            {
+                "starts_on": item["starts_on"],
+                "ends_on": item["ends_on"],
+                "from_city": from_city,
+                "to_city": to_city,
+                "task": item["task"],
+            }
+        )
+        previous_city = to_city
+    return legs
+
+
 def import_one(record) -> str:
     """导入一张单据并走完审批闭环，返回生成的单据编号。"""
     initiator = User.objects.get(username=record["initiator_code"], is_active=True)
@@ -157,6 +178,8 @@ def import_one(record) -> str:
 
     starts_on = min(item["starts_on"] for item in record["itineraries"])
     ends_on = max(item["ends_on"] for item in record["itineraries"])
+    itinerary_legs = _chain_itineraries(record["itineraries"])
+    departure_city = itinerary_legs[0]["from_city"] if itinerary_legs else None
 
     with transaction.atomic():
         req = TravelRequest(
@@ -167,6 +190,7 @@ def import_one(record) -> str:
             travel_type=travel_type,
             starts_on=starts_on,
             ends_on=ends_on,
+            departure_city=departure_city,
             project_name=record["project_name"],
             project_no=record["project_no"],
             task_source=record["task_source"],
@@ -176,8 +200,8 @@ def import_one(record) -> str:
         )
         req.save()
 
-        for item in record["itineraries"]:
-            Itinerary.objects.create(request=req, **item)
+        for leg in itinerary_legs:
+            Itinerary.objects.create(request=req, **leg)
 
         traveler_ids = set()
         for item in record["travelers"]:

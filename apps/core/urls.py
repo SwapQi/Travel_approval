@@ -32,5 +32,6 @@ urlpatterns = [
     path("reviewers/add/", views.reviewer_add, name="reviewer-add"),
     path("reviewers/remove/", views.reviewer_remove, name="reviewer-remove"),
     path("reviewers/search/", views.reviewer_search, name="reviewer-search"),
+    path("cities/search/", views.city_search, name="city-search"),
     path("audit-logs/", views.audit_logs, name="audit-logs"),
 ]

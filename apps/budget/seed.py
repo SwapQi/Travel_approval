@@ -2,7 +2,7 @@
 
 from decimal import Decimal
 
-from .models import BudgetPool, CityCategory, MajorCity, TravelStandard
+from .models import BudgetPool, CityCategory, TravelStandard
 
 # 主要城市：直辖市、计划单列市与各省（自治区）省会；匹配时忽略末尾「市」。
 MAJOR_CITIES = [
@@ -67,7 +67,7 @@ POOLS = {
 
 
 def seed_demo(users: dict) -> None:
-    from apps.core.api import Department
+    from apps.core.api import City, Department
 
     for code, (total, spent, percent, amount) in POOLS.items():
         department = Department.objects.filter(code=code).first()
@@ -91,4 +91,4 @@ def seed_demo(users: dict) -> None:
         )
 
     for name in MAJOR_CITIES:
-        MajorCity.objects.get_or_create(name=name)
+        City.objects.update_or_create(name=name, defaults={"is_major": True})

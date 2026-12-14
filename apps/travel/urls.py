@@ -6,6 +6,7 @@ app_name = "travel"
 urlpatterns = [
     path("create/", views.create, name="create"),
     path("travelers/search/", views.traveler_search, name="traveler-search"),
+    path("traffic-fee/estimate/", views.traffic_fee_estimate, name="traffic-fee-estimate"),
     path("mine/", views.mine, name="mine"),
     path("check/", views.check, name="check"),
     path("approve/", views.approve_list, name="approve-list"),

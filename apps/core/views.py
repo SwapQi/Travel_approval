@@ -34,7 +34,12 @@ from .models import (
     User,
     WorkflowConfiguration,
 )
-from .selectors import budget_department_of, has_role, reviewer_candidates
+from .selectors import (
+    budget_department_of,
+    city_candidates,
+    has_role,
+    reviewer_candidates,
+)
 from .services import (
     create_employee,
     delete_employee,
@@ -749,6 +754,12 @@ def reviewer_search(request):
     """审批人搜索：全部有效账号，供配置页添加人员浮层使用。"""
     _reviewer_guard(request.user)
     return JsonResponse({"results": reviewer_candidates(request.GET.get("q", ""))})
+
+
+@login_required
+def city_search(request):
+    """城市搜索：出差城市与主要城市维护共用的候选接口。"""
+    return JsonResponse({"results": city_candidates(request.GET.get("q", ""))})
 
 
 @login_required

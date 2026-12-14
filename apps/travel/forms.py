@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError
 from django.forms import BaseInlineFormSet, inlineformset_factory
 from django.utils.html import format_html
 
-from apps.core.api import Itinerary, Traveler, TravelRequest, User, traveler_label
+from apps.core.api import City, Itinerary, Traveler, TravelRequest, User, traveler_label
 
 # 申请表单中出差类型的展示名：主名一行，括号说明换行显示；未列出的类型沿用库中名称。
 TRAVEL_TYPE_LABELS = {
@@ -30,7 +30,32 @@ def _travel_type_label(travel_type):
     )
 
 
+class CitySelect(forms.Select):
+    """城市下拉仅渲染已选中项，候选由城市搜索接口按需提供。
+
+    全国客运城市数百个，全量渲染到每行行程不可用；校验仍走完整 queryset。
+    """
+
+    def optgroups(self, name, value, attrs=None):
+        selected = {str(item) for item in value}
+        original = self.choices
+        self.choices = [choice for choice in original if str(choice[0]) in selected]
+        try:
+            return super().optgroups(name, value, attrs)
+        finally:
+            self.choices = original
+
+
+class CityChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, city):
+        return city.name
+
+
 class RequestForm(forms.ModelForm):
+    departure_city = CityChoiceField(
+        queryset=City.objects.none(), widget=CitySelect, label="出发城市"
+    )
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["travel_type"].queryset = self.fields["travel_type"].queryset.filter(
@@ -42,6 +67,11 @@ class RequestForm(forms.ModelForm):
             self.fields[name].required = True
         self.fields["travel_type"].empty_label = None
         self.fields["traffic_fee"].required = False
+        # 交通费由行程自动计算，前端只读展示。
+        self.fields["traffic_fee"].widget.attrs["readonly"] = "readonly"
+        self.fields["departure_city"].required = True
+        self.fields["departure_city"].queryset = City.objects.filter(active=True)
+        self.fields["departure_city"].empty_label = "搜索并选择城市"
 
     def clean_contact_phone(self):
         phone = self.cleaned_data["contact_phone"].strip()
@@ -54,6 +84,7 @@ class RequestForm(forms.ModelForm):
         fields = [
             "contact_name",
             "contact_phone",
+            "departure_city",
             "travel_type",
             "project_name",
             "project_no",
@@ -71,9 +102,12 @@ class RequestForm(forms.ModelForm):
 
 
 class ItineraryForm(forms.ModelForm):
+    from_city = CityChoiceField(queryset=City.objects.none(), widget=CitySelect, label="出发城市")
+    to_city = CityChoiceField(queryset=City.objects.none(), widget=CitySelect, label="到达城市")
+
     class Meta:
         model = Itinerary
-        fields = ["city", "starts_on", "ends_on", "task"]
+        fields = ["from_city", "to_city", "starts_on", "ends_on", "task"]
         widgets = {
             "starts_on": forms.DateInput(attrs={"type": "date"}),
             "ends_on": forms.DateInput(attrs={"type": "date"}),
@@ -82,6 +116,9 @@ class ItineraryForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["task"].required = True
+        for name in ("from_city", "to_city"):
+            self.fields[name].queryset = City.objects.filter(active=True)
+            self.fields[name].empty_label = "选择城市"
 
     def clean(self):
         cleaned = super().clean()
@@ -96,7 +133,7 @@ class ItineraryFormSet(BaseInlineFormSet):
         super().clean()
         if any(self.errors):
             return
-        segments = []
+        rows = []
         for form in self.forms:
             if not form.cleaned_data or form.cleaned_data.get("DELETE"):
                 continue
@@ -104,13 +141,31 @@ class ItineraryFormSet(BaseInlineFormSet):
             if start > end:
                 form.add_error("ends_on", "离开日期不能早于到达日期。")
             else:
-                segments.append((start, end))
-        segments.sort()
+                rows.append(
+                    {
+                        "start": start,
+                        "end": end,
+                        "from_city": form.cleaned_data.get("from_city"),
+                        "to_city": form.cleaned_data.get("to_city"),
+                    }
+                )
+        if any(form.errors for form in self.forms):
+            return
+        by_date = sorted(rows, key=lambda row: row["start"])
         if any(
-            current[0] <= previous[1]
-            for previous, current in zip(segments, segments[1:], strict=False)
+            current["start"] <= previous["end"]
+            for previous, current in zip(by_date, by_date[1:], strict=False)
         ):
             raise ValidationError("行程日期不可重叠，请核对各站日期。")
+        departure_id = getattr(self.instance, "departure_city_id", None)
+        if rows and departure_id and rows[0]["from_city"].pk != departure_id:
+            raise ValidationError("首段行程的出发城市必须与单据出发城市一致。")
+        for previous, current in zip(rows, rows[1:], strict=False):
+            if previous["to_city"].pk != current["from_city"].pk:
+                raise ValidationError(
+                    f"行程需逐段衔接：{current['from_city'].name} 段应从 "
+                    f"{previous['to_city'].name} 出发。"
+                )
 
 
 class TravelerSelect(forms.Select):

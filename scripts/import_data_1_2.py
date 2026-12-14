@@ -41,6 +41,7 @@ from django.utils import timezone  # noqa: E402
 
 from apps.core.api import Status, checkers_of  # noqa: E402
 from apps.core.models import (  # noqa: E402
+    City,
     CostApproval,
     Itinerary,
     Notification,
@@ -229,6 +230,7 @@ def create_request(record: dict, kind: str) -> TravelRequest:
     travelers = [initiator]
 
     with transaction.atomic():
+        trip_city = City.objects.get_or_create(name=record["city"] or "出差地")[0]
         req = TravelRequest(
             initiator=initiator,
             initiator_department=initiator.department,
@@ -237,6 +239,7 @@ def create_request(record: dict, kind: str) -> TravelRequest:
             travel_type=travel_type,
             starts_on=record["starts_on"],
             ends_on=record["ends_on"],
+            departure_city=trip_city,
             project_name=record["project_name"],
             project_no=record["project_no"],
             task_source=record["project_name"][:200],
@@ -249,7 +252,8 @@ def create_request(record: dict, kind: str) -> TravelRequest:
             request=req,
             starts_on=record["starts_on"],
             ends_on=record["ends_on"],
-            city=record["city"] or "出差地",
+            from_city=trip_city,
+            to_city=trip_city,
             task=record["report"] or record["reason"],
         )
         for traveler in travelers:

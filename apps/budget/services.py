@@ -7,9 +7,9 @@ from typing import Literal
 from django.db import transaction
 from django.db.models import Sum
 
-from apps.core.api import Itinerary, RoleCode, Traveler, TravelRequest, has_role
+from apps.core.api import City, Itinerary, RoleCode, Traveler, TravelRequest, has_role
 
-from .models import BudgetPool, CityCategory, MajorCity, MealAllowance, TravelStandard
+from .models import BudgetPool, CityCategory, MealAllowance, TravelStandard
 
 CENTS = Decimal("0.01")
 BASE_DAYS = 15
@@ -40,7 +40,10 @@ def _normalize_city(name: str) -> str:
 
 
 def _major_city_names() -> set[str]:
-    return {_normalize_city(name) for name in MajorCity.objects.values_list("name", flat=True)}
+    return {
+        _normalize_city(name)
+        for name in City.objects.filter(is_major=True).values_list("name", flat=True)
+    }
 
 
 def _standards() -> dict[tuple[str, str], TravelStandard]:
@@ -99,7 +102,7 @@ def estimate(req: TravelRequest) -> Decimal:
         level = traveler.user.travel_level or "C"
         for segment in segments:
             days = (segment.ends_on - segment.starts_on).days + 1
-            total += _segment_total(level, segment.city, days, standards, major, meal)
+            total += _segment_total(level, segment.to_city.name, days, standards, major, meal)
     total += _money(req.traffic_fee) * len(travelers)
     return total.quantize(CENTS)
 
@@ -206,7 +209,7 @@ def _pool_payload(pool: BudgetPool | None) -> dict | None:
 def panel_context(req: TravelRequest, level: Literal["full", "brief"]) -> dict:
     """详情页费用面板；brief 只给预估、人数与城市，不含任何余额字段。"""
     travelers = req.travelers.filter(removed_at__isnull=True)
-    cities = list(dict.fromkeys(req.itineraries.values_list("city", flat=True)))
+    cities = list(dict.fromkeys(req.itineraries.values_list("to_city__name", flat=True)))
     payload = {
         "available": True,
         "level": level,
@@ -344,7 +347,7 @@ def estimate_map(requests, cache: dict | None = None) -> dict:
             level = traveler.user.travel_level or "C"
             for segment in segments:
                 days = (segment.ends_on - segment.starts_on).days + 1
-                total += _segment_total(level, segment.city, days, standards, major, meal)
+                total += _segment_total(level, segment.to_city.name, days, standards, major, meal)
         total += _money(req.traffic_fee) * len(travelers)
         result[req.pk] = total.quantize(CENTS)
     if cache is not None:

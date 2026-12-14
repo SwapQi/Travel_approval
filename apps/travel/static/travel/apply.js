@@ -278,6 +278,94 @@
 
   document.querySelectorAll("[data-project-picker]").forEach(setupProjectPicker);
 
+  // ---- 交通费自动试算：行程城市/日期确定后查询 12306 并回填单人往返金额 ----
+  const trafficUrl = form.dataset.trafficEstimateUrl || "";
+  const trafficInput = form.querySelector('input[name="traffic_fee"]');
+  const trafficStatus = document.querySelector("[data-traffic-status]");
+  const departureCity = form.querySelector('select[name="departure_city"]');
+  let trafficTimer = null;
+  let trafficSeq = 0;
+
+  function setTrafficStatus(text, state) {
+    if (!trafficStatus) return;
+    trafficStatus.textContent = text;
+    trafficStatus.dataset.state = state || "";
+  }
+
+  function collectItineraryRows() {
+    const rows = [];
+    document.querySelectorAll("#itinerary-rows tr:not([data-deleted])").forEach((tr) => {
+      const from = tr.querySelector('select[name$="-from_city"]');
+      const to = tr.querySelector('select[name$="-to_city"]');
+      const start = tr.querySelector('input[name$="-starts_on"]');
+      const end = tr.querySelector('input[name$="-ends_on"]');
+      if (!from || !to || !start || !end) return;
+      if (!from.value || !to.value || !start.value) return;
+      rows.push({
+        from_city: from.value,
+        to_city: to.value,
+        starts_on: start.value,
+        ends_on: end.value || start.value,
+      });
+    });
+    return rows;
+  }
+
+  async function estimateTraffic() {
+    if (!trafficUrl || !trafficInput) return;
+    const rows = collectItineraryRows();
+    if (!rows.length) {
+      setTrafficStatus("填写行程后自动计算", "");
+      return;
+    }
+    const seq = ++trafficSeq;
+    setTrafficStatus("正在查询 12306 票价…", "loading");
+    try {
+      const token = form.querySelector('[name="csrfmiddlewaretoken"]');
+      const response = await fetch(trafficUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": token ? token.value : "",
+        },
+        body: JSON.stringify({
+          departure_city: departureCity ? departureCity.value : "",
+          rows,
+        }),
+      });
+      const data = await response.json();
+      if (seq !== trafficSeq) return;
+      if (data.ok) {
+        trafficInput.value = data.total;
+        setTrafficStatus(
+          `已按 ${data.legs.length} 段行程取最高票价，1 人往返 ¥${data.total}`,
+          "ok",
+        );
+      } else {
+        setTrafficStatus(data.error || "未能获取票价，保留上次金额", "error");
+      }
+    } catch {
+      if (seq !== trafficSeq) return;
+      setTrafficStatus("查询失败，保留上次金额", "error");
+    }
+  }
+
+  function scheduleTrafficEstimate() {
+    clearTimeout(trafficTimer);
+    trafficTimer = setTimeout(estimateTraffic, 450);
+  }
+
+  form.addEventListener("change", (event) => {
+    const target = event.target;
+    if (
+      target.matches(
+        'select[name$="-from_city"], select[name$="-to_city"], select[name="departure_city"], input[name$="-starts_on"], input[name$="-ends_on"]',
+      )
+    ) {
+      scheduleTrafficEstimate();
+    }
+  });
+
   form.addEventListener("click", (event) => {
     const add = event.target.closest("[data-add-row]");
     if (add) {
@@ -291,6 +379,7 @@
       total.value = Number(total.value) + 1;
       setupPickers();
       refresh();
+      if (kind === "itinerary") scheduleTrafficEstimate();
     }
     const remove = event.target.closest("[data-remove-row]");
     if (remove) {
@@ -298,6 +387,7 @@
       row.querySelector('input[name$="-DELETE"]').value = "on";
       row.dataset.deleted = "true";
       refresh();
+      if (row.closest("#itinerary-rows")) scheduleTrafficEstimate();
     }
   });
 

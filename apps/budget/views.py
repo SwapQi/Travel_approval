@@ -8,10 +8,10 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
-from apps.core.api import TravelLevel
+from apps.core.api import City, TravelLevel
 
 from .forms import BudgetPoolForm, MajorCityForm
-from .models import BudgetAudit, BudgetPool, MajorCity, MealAllowance, TravelStandard
+from .models import BudgetAudit, BudgetPool, MealAllowance, TravelStandard
 from .services import can_manage_budget, pool_overview
 
 
@@ -37,7 +37,7 @@ def index(request):
         .order_by("department__code"),
         "standards": TravelStandard.objects.order_by("level", "city_category"),
         "meal": MealAllowance.objects.order_by("pk").first(),
-        "cities": MajorCity.objects.all(),
+        "cities": City.objects.filter(is_major=True).order_by("name"),
         "city_form": MajorCityForm(),
         "audits": BudgetAudit.objects.select_related("actor")[:50],
         "levels": TravelLevel.choices,
@@ -148,18 +148,20 @@ def _update_meal(request):
 def _add_city(request):
     form = MajorCityForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "城市名称无效或已存在。")
+        messages.error(request, "请从城市集合中选择尚未标记为主要城市的城市。")
         return redirect("budget:index")
-    city = form.save()
+    city = form.cleaned_data["city"]
+    city.is_major = True
+    city.save(update_fields=["is_major"])
     _audit(request.user, BudgetAudit.Action.CITY_ADD, f"新增主要城市 {city.name}")
     messages.success(request, f"已新增主要城市：{city.name}。")
     return redirect("budget:index")
 
 
 def _remove_city(request):
-    city = get_object_or_404(MajorCity, pk=request.POST.get("city_id"))
-    name = city.name
-    city.delete()
-    _audit(request.user, BudgetAudit.Action.CITY_REMOVE, f"删除主要城市 {name}")
-    messages.success(request, f"已删除主要城市：{name}。")
+    city = get_object_or_404(City, pk=request.POST.get("city_id"), is_major=True)
+    city.is_major = False
+    city.save(update_fields=["is_major"])
+    _audit(request.user, BudgetAudit.Action.CITY_REMOVE, f"移出主要城市 {city.name}")
+    messages.success(request, f"已将城市移出主要城市：{city.name}。")
     return redirect("budget:index")

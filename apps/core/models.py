@@ -91,6 +91,27 @@ class TravelType(models.Model):
         return self.name
 
 
+class City(models.Model):
+    """全国客运城市基础数据：约束出差城市填写，并映射到 12306 车站三字码。"""
+
+    name = models.CharField("城市名称", max_length=60, unique=True)
+    pinyin = models.CharField("拼音", max_length=80, blank=True)
+    py_short = models.CharField("简拼", max_length=40, blank=True)
+    station_name = models.CharField("代表车站", max_length=80, blank=True)
+    station_code = models.CharField("车站三字码", max_length=10, blank=True)
+    is_major = models.BooleanField("主要（一线）城市", default=False)
+    active = models.BooleanField("启用", default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "城市"
+        verbose_name_plural = "城市"
+
+    def __str__(self):
+        return self.name
+
+
 class WorkflowVersion(models.Model):
     """流程版本不可修改，配置切换创建新版本。"""
 
@@ -130,6 +151,14 @@ class TravelRequest(models.Model):
     )
     starts_on = models.DateField()
     ends_on = models.DateField()
+    departure_city = models.ForeignKey(
+        City,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name="出发城市",
+    )
     project_name = models.CharField(max_length=200, blank=True)
     project_no = models.CharField(max_length=100, blank=True)
     task_source = models.CharField(max_length=200, blank=True)
@@ -205,6 +234,7 @@ class TravelRequest(models.Model):
                     "contact_phone",
                     "starts_on",
                     "ends_on",
+                    "departure_city_id",
                     "project_name",
                     "project_no",
                     "task_source",
@@ -242,7 +272,12 @@ class Itinerary(EditableRequestChild, models.Model):
     request = models.ForeignKey(TravelRequest, on_delete=models.CASCADE, related_name="itineraries")
     starts_on = models.DateField()
     ends_on = models.DateField()
-    city = models.CharField(max_length=100)
+    from_city = models.ForeignKey(
+        City, on_delete=models.PROTECT, related_name="+", verbose_name="出发城市"
+    )
+    to_city = models.ForeignKey(
+        City, on_delete=models.PROTECT, related_name="+", verbose_name="到达城市"
+    )
     task = models.TextField(blank=True)
 
     class Meta:
@@ -251,7 +286,7 @@ class Itinerary(EditableRequestChild, models.Model):
         ]
 
     def __str__(self):
-        return f"{self.city} {self.starts_on}"
+        return f"{self.from_city} → {self.to_city} {self.starts_on}"
 
 
 class Traveler(EditableRequestChild, models.Model):

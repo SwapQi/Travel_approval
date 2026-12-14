@@ -3,6 +3,7 @@
 from .enums import Relation, RoleCode, Section, Status, TravelLevel, WorkflowMode
 from .exceptions import AlreadyHandled, BusinessRuleError, InvalidTransition
 from .models import (
+    City,
     CostApproval,
     Department,
     Itinerary,
@@ -18,6 +19,7 @@ from .selectors import (
     budget_department_of,
     budget_departments,
     checkers_of,
+    city_candidates,
     closed_requests,
     cost_approvals_by,
     cost_leaders_of,
@@ -49,6 +51,7 @@ __all__ = [
     "AlreadyHandled",
     "BusinessRuleError",
     "InvalidTransition",
+    "City",
     "CostApproval",
     "Department",
     "Itinerary",
@@ -68,6 +71,7 @@ __all__ = [
     "budget_department_of",
     "budget_departments",
     "checkers_of",
+    "city_candidates",
     "closed_requests",
     "cost_approvals_by",
     "cost_leaders_of",
