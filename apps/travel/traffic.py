@@ -190,10 +190,21 @@ def _transfer_plan(segments: list[dict]) -> tuple[Decimal, str, bool] | None:
     return total, "+".join(codes), all_g
 
 
+def _station_ref(city) -> str:
+    """查询用站名：优先车站三字码，其次站名，最后城市名，交由 12306 解析。"""
+    return city.station_code or city.station_name or city.name
+
+
+def _no_station_hint(from_city, to_city) -> str:
+    """没有车站三字码的城市可能在 12306 无客运站，失败时给出提示。"""
+    names = [c.name for c in (from_city, to_city) if not c.station_code]
+    return f"（{'、'.join(names)} 未匹配到火车站）" if names else ""
+
+
 def best_transfer_price(from_city, to_city, day) -> tuple[Decimal, str] | None:
     """无直达时取官方中转方案，优先全 G 字头，其次混编方案中的最高二等座总价。"""
     try:
-        data = query_transfers(from_city.station_code, to_city.station_code, day.isoformat())
+        data = query_transfers(_station_ref(from_city), _station_ref(to_city), day.isoformat())
     except TrafficError:
         return None
     if not data.get("success", True):
@@ -216,20 +227,20 @@ def max_g_second_class_price(from_city, to_city, day) -> tuple[Decimal, str]:
     """取某段区间当日最高的 G 字头二等座票价，返回 (票价, 车次号)。
 
     直达无 G 字头二等座（或该线路无直达）时自动回退官方中转方案，
-    车次号形如 ``G1234+G5678``。
+    车次号形如 ``G1234+G5678``。城市没有车站三字码时按站名/城市名查询，
+    12306 仍未匹配到车站则在错误信息中指明。
     """
-    if not from_city.station_code or not to_city.station_code:
-        raise TrafficError(f"{from_city.name}→{to_city.name} 缺少车站编码")
-    data = query_tickets(from_city.station_code, to_city.station_code, day.isoformat())
+    data = query_tickets(_station_ref(from_city), _station_ref(to_city), day.isoformat())
     best = _direct_best(data)
     if best is not None:
         return best
     best = best_transfer_price(from_city, to_city, day)
     if best is not None:
         return best
+    hint = _no_station_hint(from_city, to_city)
     if not data.get("success", True):
-        raise TrafficError(f"{from_city.name}→{to_city.name} {day} 查询无结果")
-    raise TrafficError(f"{from_city.name}→{to_city.name} {day} 无 G 字头二等座票价")
+        raise TrafficError(f"{from_city.name}→{to_city.name} {day} 查询无结果{hint}")
+    raise TrafficError(f"{from_city.name}→{to_city.name} {day} 无 G 字头二等座票价{hint}")
 
 
 def build_legs(departure, rows: list[dict]) -> list[dict]:

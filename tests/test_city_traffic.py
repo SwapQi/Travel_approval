@@ -328,9 +328,32 @@ def test_max_price_only_counts_g_second_class(factory, monkeypatch):
     assert train_no == "G2"
 
 
-def test_max_price_raises_without_station_code(factory):
-    City.objects.filter(name="上海").update(station_code="")
-    with pytest.raises(TrafficError):
+def test_max_price_uses_city_name_without_station_code(monkeypatch, factory):
+    City.objects.filter(name="上海").update(station_code="", station_name="")
+    seen = {}
+
+    def fake_tickets(from_ref, to_ref, day):
+        seen["refs"] = (from_ref, to_ref)
+        return {"success": True, "trains": [{"train_no": "G1", "prices": {"二等座": "553.0"}}]}
+
+    monkeypatch.setattr("apps.travel.traffic.query_tickets", fake_tickets)
+    price, train_no = max_g_second_class_price(city("北京"), city("上海"), date(2026, 12, 20))
+    assert price == Decimal("553.0")
+    assert train_no == "G1"
+    assert seen["refs"] == ("BJP", "上海")
+
+
+def test_max_price_reports_city_without_station(monkeypatch, factory):
+    City.objects.filter(name="上海").update(station_code="", station_name="")
+    monkeypatch.setattr(
+        "apps.travel.traffic.query_tickets",
+        lambda *args, **kwargs: {"success": False, "message": "站点不存在", "trains": []},
+    )
+    monkeypatch.setattr(
+        "apps.travel.traffic.query_transfers",
+        lambda *args, **kwargs: {"success": False, "transfers": []},
+    )
+    with pytest.raises(TrafficError, match="上海 未匹配到火车站"):
         max_g_second_class_price(city("北京"), city("上海"), date(2026, 12, 20))
 
 
@@ -433,3 +456,34 @@ def test_apply_to_request_writes_fee_only_when_successful(factory, monkeypatch):
     apply_to_request(data.req)
     data.req.refresh_from_db()
     assert data.req.traffic_fee == Decimal("1255.00")
+
+
+# ---------------------------------------------------------------- 694 城数据
+
+
+def test_city_catalog_seeds_all_694_cities(db):
+    assert City.objects.count() == 694
+    assert not City.objects.filter(pinyin="").exists()
+
+
+def test_city_catalog_fixes_polyphonic_pinyin(db):
+    expected = {
+        "昌都": "changdu",
+        "朝阳": "chaoyang",
+        "天长": "tianchang",
+        "宜都": "yidu",
+        "什邡": "shifang",
+        "芒市": "mangshi",
+    }
+    for name, pinyin in expected.items():
+        row = City.objects.get(name=name)
+        assert row.pinyin == pinyin
+        assert row.py_short
+
+
+def test_city_search_finds_county_level_city(client, factory):
+    data = factory()
+    client.force_login(data.initiator)
+    results = client.get(reverse("core:city-search"), {"q": "shenmu"}).json()["results"]
+    assert [item["name"] for item in results] == ["神木"]
+    assert City.objects.get(name="神木").station_code == "HMY"
