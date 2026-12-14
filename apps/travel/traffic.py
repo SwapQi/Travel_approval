@@ -5,6 +5,7 @@ sidecar 为独立 Python 3.13 环境中的独立进程，暴露 HTTP JSON-RPC/SS
 
 取价口径（已确认）：
 - 只取 G 字头高铁的二等座票价，取目标日期该区间最高价；
+- 无直达时回退 12306 官方中转方案，按各段二等座票价求和，优先全 G 字头方案；
 - 多段行程「串联单向 + 末尾返程」：逐段按首段出发日、次段出发日……取价，
   最后一段按末段离开日从最后到达城市返回出发城市；
 - 汇总为「1 人往返」交通费，直接写入 ``TravelRequest.traffic_fee``。
@@ -137,13 +138,20 @@ def query_tickets(from_code: str, to_code: str, train_date: str) -> dict:
         raise TrafficError("12306 返回数据解析失败") from exc
 
 
-def max_g_second_class_price(from_city, to_city, day) -> tuple[Decimal, str]:
-    """取某段区间当日 G 字头高铁二等座最高价，返回 (票价, 车次号)。"""
-    if not from_city.station_code or not to_city.station_code:
-        raise TrafficError(f"{from_city.name}→{to_city.name} 缺少车站编码")
-    data = query_tickets(from_city.station_code, to_city.station_code, day.isoformat())
-    if not data.get("success", True):
-        raise TrafficError(f"{from_city.name}→{to_city.name} {day} 查询无结果")
+def query_transfers(from_code: str, to_code: str, train_date: str) -> dict:
+    """查询两站指定日期的官方中转换乘方案，返回解析后的字典。"""
+    text = _call_tool(
+        "query-transfer",
+        {"from_station": from_code, "to_station": to_code, "train_date": train_date},
+    )
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise TrafficError("12306 返回数据解析失败") from exc
+
+
+def _direct_best(data: dict) -> tuple[Decimal, str] | None:
+    """直达车次中最高的 G 字头二等座票价，没有则返回 None。"""
     best: tuple[Decimal, str] | None = None
     for train in data.get("trains") or []:
         if not str(train.get("train_no", "")).upper().startswith("G"):
@@ -157,9 +165,71 @@ def max_g_second_class_price(from_city, to_city, day) -> tuple[Decimal, str]:
             continue
         if best is None or price > best[0]:
             best = (price, str(train.get("train_no", "")))
-    if best is None:
-        raise TrafficError(f"{from_city.name}→{to_city.name} {day} 无 G 字头二等座票价")
     return best
+
+
+def _transfer_plan(segments: list[dict]) -> tuple[Decimal, str, bool] | None:
+    """计算一个中转方案的二等座总价，返回 (总价, 车次组合, 是否全 G 字头)。"""
+    total = Decimal("0.00")
+    codes = []
+    all_g = True
+    for segment in segments:
+        raw = (segment.get("prices") or {}).get("二等座")
+        if raw is None:
+            return None
+        try:
+            total += Decimal(str(raw))
+        except (InvalidOperation, ValueError):
+            return None
+        code = str(segment.get("train_code", ""))
+        codes.append(code)
+        if not code.upper().startswith("G"):
+            all_g = False
+    if not codes:
+        return None
+    return total, "+".join(codes), all_g
+
+
+def best_transfer_price(from_city, to_city, day) -> tuple[Decimal, str] | None:
+    """无直达时取官方中转方案，优先全 G 字头，其次混编方案中的最高二等座总价。"""
+    try:
+        data = query_transfers(from_city.station_code, to_city.station_code, day.isoformat())
+    except TrafficError:
+        return None
+    if not data.get("success", True):
+        return None
+    best_g: tuple[Decimal, str] | None = None
+    best_any: tuple[Decimal, str] | None = None
+    for transfer in data.get("transfers") or []:
+        plan = _transfer_plan(transfer.get("segments") or [])
+        if plan is None:
+            continue
+        total, codes, all_g = plan
+        if all_g and (best_g is None or total > best_g[0]):
+            best_g = (total, codes)
+        if best_any is None or total > best_any[0]:
+            best_any = (total, codes)
+    return best_g or best_any
+
+
+def max_g_second_class_price(from_city, to_city, day) -> tuple[Decimal, str]:
+    """取某段区间当日最高的 G 字头二等座票价，返回 (票价, 车次号)。
+
+    直达无 G 字头二等座（或该线路无直达）时自动回退官方中转方案，
+    车次号形如 ``G1234+G5678``。
+    """
+    if not from_city.station_code or not to_city.station_code:
+        raise TrafficError(f"{from_city.name}→{to_city.name} 缺少车站编码")
+    data = query_tickets(from_city.station_code, to_city.station_code, day.isoformat())
+    best = _direct_best(data)
+    if best is not None:
+        return best
+    best = best_transfer_price(from_city, to_city, day)
+    if best is not None:
+        return best
+    if not data.get("success", True):
+        raise TrafficError(f"{from_city.name}→{to_city.name} {day} 查询无结果")
+    raise TrafficError(f"{from_city.name}→{to_city.name} {day} 无 G 字头二等座票价")
 
 
 def build_legs(departure, rows: list[dict]) -> list[dict]:

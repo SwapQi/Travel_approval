@@ -334,6 +334,77 @@ def test_max_price_raises_without_station_code(factory):
         max_g_second_class_price(city("北京"), city("上海"), date(2026, 12, 20))
 
 
+def test_max_price_falls_back_to_transfer_without_direct(monkeypatch, factory):
+    monkeypatch.setattr(
+        "apps.travel.traffic.query_tickets",
+        lambda *args, **kwargs: {"success": False, "message": "未找到该线路的余票", "trains": []},
+    )
+    monkeypatch.setattr(
+        "apps.travel.traffic.query_transfers",
+        lambda *args, **kwargs: {
+            "success": True,
+            "transfers": [
+                {
+                    "middle_station": "武汉",
+                    "segments": [
+                        {"train_code": "G1", "prices": {"二等座": "300.0"}},
+                        {"train_code": "G2", "prices": {"二等座": "400.0"}},
+                    ],
+                }
+            ],
+        },
+    )
+    price, train_no = max_g_second_class_price(city("株洲"), city("榆林"), date(2026, 12, 20))
+    assert price == Decimal("700.0")
+    assert train_no == "G1+G2"
+
+
+def test_max_price_prefers_all_g_transfer_plan(monkeypatch, factory):
+    monkeypatch.setattr(
+        "apps.travel.traffic.query_tickets",
+        lambda *args, **kwargs: {
+            "success": True,
+            "trains": [{"train_no": "D1", "prices": {"二等座": "800.0"}}],
+        },
+    )
+    monkeypatch.setattr(
+        "apps.travel.traffic.query_transfers",
+        lambda *args, **kwargs: {
+            "success": True,
+            "transfers": [
+                {
+                    "segments": [
+                        {"train_code": "G1", "prices": {"二等座": "500.0"}},
+                        {"train_code": "D2", "prices": {"二等座": "900.0"}},
+                    ],
+                },
+                {
+                    "segments": [
+                        {"train_code": "G3", "prices": {"二等座": "600.0"}},
+                        {"train_code": "G4", "prices": {"二等座": "700.0"}},
+                    ],
+                },
+            ],
+        },
+    )
+    price, train_no = max_g_second_class_price(city("株洲"), city("榆林"), date(2026, 12, 20))
+    assert price == Decimal("1300.0")
+    assert train_no == "G3+G4"
+
+
+def test_max_price_raises_when_no_direct_or_transfer(monkeypatch, factory):
+    monkeypatch.setattr(
+        "apps.travel.traffic.query_tickets",
+        lambda *args, **kwargs: {"success": False, "trains": []},
+    )
+    monkeypatch.setattr(
+        "apps.travel.traffic.query_transfers",
+        lambda *args, **kwargs: {"success": False, "transfers": []},
+    )
+    with pytest.raises(TrafficError, match="查询无结果"):
+        max_g_second_class_price(city("株洲"), city("榆林"), date(2026, 12, 20))
+
+
 def test_apply_to_request_writes_fee_only_when_successful(factory, monkeypatch):
     data = factory(approved=False)
     data.req.departure_city = city("北京")
