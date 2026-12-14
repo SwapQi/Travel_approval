@@ -122,7 +122,7 @@ def test_invalid_application_does_not_create_partial_rows(client, factory):
     values["itineraries-0-ends_on"] = "2026-12-01"
     response = client.post(reverse("travel:create"), values)
     assert response.status_code == 200
-    assert "离开日期不能早于到达日期" in response.content.decode()
+    assert "离开日期不能早于出发日期" in response.content.decode()
     assert "application-intro-modal" not in response.content.decode()
     assert TravelRequest.objects.count() == before
 

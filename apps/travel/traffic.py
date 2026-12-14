@@ -6,8 +6,9 @@ sidecar 为独立 Python 3.13 环境中的独立进程，暴露 HTTP JSON-RPC/SS
 取价口径（已确认）：
 - 只取 G 字头高铁的二等座票价，取目标日期该区间最高价；
 - 无直达时回退 12306 官方中转方案，按各段二等座票价求和，优先全 G 字头方案；
-- 多段行程「串联单向 + 末尾返程」：逐段按首段出发日、次段出发日……取价，
-  最后一段按末段离开日从最后到达城市返回出发城市；
+- 多段行程「串联单向 + 末尾返程」：各段按该段出发日期（``starts_on``）取价，
+  末尾按末段离开日期（``ends_on``）从最后到达城市返回出发城市；末段已回到
+  出发城市时行程本身闭环，不再重复补返程；
 - 汇总为「1 人往返」交通费，直接写入 ``TravelRequest.traffic_fee``。
 
 查询失败（网络异常、无 G 字头票价、日期已过等）时返回 ``ok=False`` 并给出说明，
@@ -247,7 +248,8 @@ def build_legs(departure, rows: list[dict]) -> list[dict]:
     """按「串联单向 + 末尾返程」拼出需要计价的单程段。
 
     ``rows`` 每项含 ``from_city``/``to_city``（City 实例）、``starts_on``/``ends_on``。
-    去程按各段到达日计价，末段按离开日从最后到达城市返回出发城市。
+    去程按各段出发日期（``starts_on``）计价，末段按离开日期（``ends_on``）从最后
+    到达城市返回出发城市；末段已回到出发城市时不再重复补返程。
     """
     if not rows:
         return []
@@ -262,6 +264,8 @@ def build_legs(departure, rows: list[dict]) -> list[dict]:
     ]
     last = ordered[-1]
     return_city = departure or ordered[0]["from_city"]
+    if last["to_city"].pk == return_city.pk:
+        return legs
     legs.append({"from_city": last["to_city"], "to_city": return_city, "date": last["ends_on"]})
     return legs
 

@@ -26,6 +26,7 @@
     const count = [...rows].filter((row) => row.querySelector('select[name$="-user"]')?.value).length;
     document.getElementById("traveler-count").textContent = `共 ${count} 人`;
     document.getElementById("flow-travelers").textContent = `${count} 人，按工号分别派发`;
+    updateReturnRow();
   }
 
   // ---- 出差人员搜索选择（关联员工库：姓名模糊 / 工号精确） ----
@@ -309,6 +310,49 @@
       });
     });
     return rows;
+  }
+
+  // ---- 返程行程展示：末段到达城市 → 单据出发城市，日期取末段离开日期，只读 ----
+  const returnBody = document.getElementById("itinerary-return");
+
+  function selectedCityLabel(select) {
+    const option = select && select.selectedOptions[0];
+    return option && option.value ? option.textContent.trim() : "";
+  }
+
+  function updateReturnRow() {
+    if (!returnBody) return;
+    const rows = [];
+    document.querySelectorAll("#itinerary-rows tr:not([data-deleted])").forEach((tr) => {
+      const from = tr.querySelector('select[name$="-from_city"]');
+      const to = tr.querySelector('select[name$="-to_city"]');
+      const start = tr.querySelector('input[name$="-starts_on"]');
+      const end = tr.querySelector('input[name$="-ends_on"]');
+      if (!from || !to || !start || !end) return;
+      if (!from.value || !to.value || !start.value) return;
+      rows.push({
+        toPk: to.value,
+        to: selectedCityLabel(to),
+        start: start.value,
+        end: end.value || start.value,
+      });
+    });
+    const departure = form.querySelector('select[name="departure_city"]');
+    if (!rows.length || !departure || !departure.value) {
+      returnBody.hidden = true;
+      return;
+    }
+    const ordered = rows.sort((a, b) => a.start.localeCompare(b.start));
+    const last = ordered[ordered.length - 1];
+    // 末段已回到出发城市时行程本身已闭环，不再重复补返程。
+    if (last.toPk === departure.value) {
+      returnBody.hidden = true;
+      return;
+    }
+    returnBody.hidden = false;
+    returnBody.querySelector("[data-return-from]").textContent = last.to;
+    returnBody.querySelector("[data-return-to]").textContent = selectedCityLabel(departure);
+    returnBody.querySelector("[data-return-date]").textContent = last.end;
   }
 
   async function estimateTraffic() {

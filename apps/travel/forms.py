@@ -104,14 +104,12 @@ class RequestForm(forms.ModelForm):
 class ItineraryForm(forms.ModelForm):
     from_city = CityChoiceField(queryset=City.objects.none(), widget=CitySelect, label="出发城市")
     to_city = CityChoiceField(queryset=City.objects.none(), widget=CitySelect, label="到达城市")
+    starts_on = forms.DateField(label="出发日期", widget=forms.DateInput(attrs={"type": "date"}))
+    ends_on = forms.DateField(label="离开日期", widget=forms.DateInput(attrs={"type": "date"}))
 
     class Meta:
         model = Itinerary
         fields = ["from_city", "to_city", "starts_on", "ends_on", "task"]
-        widgets = {
-            "starts_on": forms.DateInput(attrs={"type": "date"}),
-            "ends_on": forms.DateInput(attrs={"type": "date"}),
-        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -124,7 +122,7 @@ class ItineraryForm(forms.ModelForm):
         cleaned = super().clean()
         start, end = cleaned.get("starts_on"), cleaned.get("ends_on")
         if start and end and start > end:
-            self.add_error("ends_on", "离开日期不能早于到达日期。")
+            self.add_error("ends_on", "离开日期不能早于出发日期。")
         return cleaned
 
 
@@ -139,7 +137,7 @@ class ItineraryFormSet(BaseInlineFormSet):
                 continue
             start, end = form.cleaned_data["starts_on"], form.cleaned_data["ends_on"]
             if start > end:
-                form.add_error("ends_on", "离开日期不能早于到达日期。")
+                form.add_error("ends_on", "离开日期不能早于出发日期。")
             else:
                 rows.append(
                     {

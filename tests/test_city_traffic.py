@@ -255,6 +255,30 @@ def test_build_legs_chains_one_way_and_returns(factory):
     assert legs[-1]["date"] == date(2026, 12, 22)
 
 
+def test_build_legs_skips_return_when_itinerary_already_closed(factory):
+    """末段已回到出发城市时行程已闭环，不再补一段自身返程。"""
+    departure = city("北京")
+    rows = [
+        {
+            "from_city": city("北京"),
+            "to_city": city("上海"),
+            "starts_on": date(2026, 12, 20),
+            "ends_on": date(2026, 12, 21),
+        },
+        {
+            "from_city": city("上海"),
+            "to_city": city("北京"),
+            "starts_on": date(2026, 12, 21),
+            "ends_on": date(2026, 12, 22),
+        },
+    ]
+    legs = build_legs(departure, rows)
+    assert [(leg["from_city"].name, leg["to_city"].name) for leg in legs] == [
+        ("北京", "上海"),
+        ("上海", "北京"),
+    ]
+
+
 def test_estimate_sums_highest_price_per_leg(settings, factory, monkeypatch):
     settings.TRAFFIC_FEE_ENABLED = True
     prices = {
