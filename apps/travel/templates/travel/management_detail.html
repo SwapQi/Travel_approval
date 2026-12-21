@@ -94,19 +94,6 @@
   </div>
   {% else %}<p class="t-travel-quiet">暂无派差审批记录。</p>{% endif %}
 
-  <h3>费用查验</h3>
-  {% if req.check_tasks.all %}
-  <div class="t-travel-decision-list">
-    {% for task in req.check_tasks.all %}
-    <article class="t-travel-decision">
-      <div><strong>{{ task.checker.display_name|default:task.checker.username }}</strong><span class="t-badge">{{ task.get_status_display }}</span></div>
-      {% if task.note %}<p>{{ task.note|linebreaksbr }}</p>{% endif %}
-      <time>{{ task.created_at|date:"Y-m-d H:i" }}</time>
-    </article>
-    {% endfor %}
-  </div>
-  {% else %}<p class="t-travel-quiet">暂无需查验。</p>{% endif %}
-
   <h3>流程记录</h3>
   {% if req.logs.all %}
   <ol class="t-travel-timeline">

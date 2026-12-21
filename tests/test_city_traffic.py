@@ -147,7 +147,9 @@ def test_itinerary_formset_requires_segments_to_connect(factory):
 
 
 def _traffic_payload(departure="北京", rows=None):
-    rows = rows or [("北京", "上海", "2026-12-20", "2026-12-22")]
+    if rows is None:
+        start = date.today() + timedelta(days=1)
+        rows = [("北京", "上海", start.isoformat(), (start + timedelta(days=2)).isoformat())]
     return {
         "departure_city": str(city(departure).pk),
         "rows": [
